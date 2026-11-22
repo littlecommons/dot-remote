@@ -1,0 +1,297 @@
+// !$*UTF8*$!
+{
+	"archiveVersion" = "1";
+	"classes" = {
+	};
+	"objectVersion" = "56";
+	"objects" = {
+		"4A5CC12CF66C48697E917381" = {
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"path" = "DotRemoteApp.swift";
+			"sourceTree" = "<group>";
+		};
+		"A02B6F0D3E820A5695AF51C2" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "4A5CC12CF66C48697E917381";
+		};
+		"3C4D5BF81259353996C99C21" = {
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"path" = "ContentView.swift";
+			"sourceTree" = "<group>";
+		};
+		"93197BF017AD86BFC59621BB" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "3C4D5BF81259353996C99C21";
+		};
+		"8DB47AD7DE457505033F61F9" = {
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"path" = "ScaleController.swift";
+			"sourceTree" = "<group>";
+		};
+		"BB2E87416DA859041301609F" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "8DB47AD7DE457505033F61F9";
+		};
+		"795A02A63DC9C1E86758E98F" = {
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "folder.assetcatalog";
+			"path" = "Assets.xcassets";
+			"sourceTree" = "<group>";
+		};
+		"B3B58AADD3857FCBE460ECC5" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "795A02A63DC9C1E86758E98F";
+		};
+		"6D123AE8AB04EEE632CC6C18" = {
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "text.xml";
+			"path" = "PrivacyInfo.xcprivacy";
+			"sourceTree" = "<group>";
+		};
+		"21E837F2A451CA5B3E496F78" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "6D123AE8AB04EEE632CC6C18";
+		};
+		"BC4A71180870F7945155FBB0" = {
+			"isa" = "XCLocalSwiftPackageReference";
+			"relativePath" = "ScaleCore";
+		};
+		"6C74D4DC59E5477786FE8C00" = {
+			"isa" = "XCSwiftPackageProductDependency";
+			"package" = "BC4A71180870F7945155FBB0";
+			"productName" = "ScaleCore";
+		};
+		"AD7EEA5EC04D0A871029C6C2" = {
+			"isa" = "PBXBuildFile";
+			"productRef" = "6C74D4DC59E5477786FE8C00";
+		};
+		"CAF85B0888D78F1F83771A07" = {
+			"isa" = "PBXSourcesBuildPhase";
+			"buildActionMask" = "2147483647";
+			"files" = (
+				"A02B6F0D3E820A5695AF51C2",
+				"93197BF017AD86BFC59621BB",
+				"BB2E87416DA859041301609F",
+			);
+			"runOnlyForDeploymentPostprocessing" = "0";
+		};
+		"CAFD6B725820BD8EFB592E21" = {
+			"isa" = "PBXFrameworksBuildPhase";
+			"buildActionMask" = "2147483647";
+			"files" = (
+				"AD7EEA5EC04D0A871029C6C2",
+			);
+			"runOnlyForDeploymentPostprocessing" = "0";
+		};
+		"E89B30AA1DC30A6AD8C34610" = {
+			"isa" = "PBXResourcesBuildPhase";
+			"buildActionMask" = "2147483647";
+			"files" = (
+				"B3B58AADD3857FCBE460ECC5",
+				"21E837F2A451CA5B3E496F78",
+			);
+			"runOnlyForDeploymentPostprocessing" = "0";
+		};
+		"A172CEDCAE47474B615C54D5" = {
+			"isa" = "PBXFileReference";
+			"explicitFileType" = "wrapper.application";
+			"includeInIndex" = "0";
+			"path" = "DotRemote.app";
+			"sourceTree" = "BUILT_PRODUCTS_DIR";
+		};
+		"97CEE5D24301CD67CDC1C0B3" = {
+			"isa" = "PBXGroup";
+			"children" = (
+				"4A5CC12CF66C48697E917381",
+				"3C4D5BF81259353996C99C21",
+				"8DB47AD7DE457505033F61F9",
+				"795A02A63DC9C1E86758E98F",
+				"6D123AE8AB04EEE632CC6C18",
+			);
+			"path" = "Dot";
+			"sourceTree" = "<group>";
+		};
+		"ED557E3DF9C840564BA98DCB" = {
+			"isa" = "PBXGroup";
+			"children" = (
+				"A172CEDCAE47474B615C54D5",
+			);
+			"name" = "Products";
+			"sourceTree" = "<group>";
+		};
+		"40330AC15B9B4360CF36A5DF" = {
+			"isa" = "PBXGroup";
+			"children" = (
+				"97CEE5D24301CD67CDC1C0B3",
+				"ED557E3DF9C840564BA98DCB",
+			);
+			"sourceTree" = "<group>";
+		};
+		"E20609128BE34B268B1C1700" = {
+			"isa" = "XCBuildConfiguration";
+			"buildSettings" = {
+				"CLANG_ENABLE_MODULES" = "YES";
+				"CLANG_ENABLE_OBJC_ARC" = "YES";
+				"SWIFT_VERSION" = "6.0";
+				"SWIFT_STRICT_CONCURRENCY" = "complete";
+				"SWIFT_APPROACHABLE_CONCURRENCY" = "YES";
+				"SWIFT_DEFAULT_ACTOR_ISOLATION" = "MainActor";
+				"ENABLE_USER_SCRIPT_SANDBOXING" = "YES";
+				"DEAD_CODE_STRIPPING" = "YES";
+				"SWIFT_OPTIMIZATION_LEVEL" = "-Onone";
+				"SWIFT_COMPILATION_MODE" = "singlefile";
+				"SWIFT_ACTIVE_COMPILATION_CONDITIONS" = "$(inherited) DEBUG";
+				"DEBUG_INFORMATION_FORMAT" = "dwarf";
+				"ENABLE_TESTABILITY" = "YES";
+				"ONLY_ACTIVE_ARCH" = "YES";
+			};
+			"name" = "Debug";
+		};
+		"6947E524C2DAB07AB0AD925F" = {
+			"isa" = "XCBuildConfiguration";
+			"buildSettings" = {
+				"PRODUCT_NAME" = "$(TARGET_NAME)";
+				"PRODUCT_BUNDLE_IDENTIFIER" = "com.matiasmoran.DotRemote";
+				"CODE_SIGN_STYLE" = "Automatic";
+				"DEVELOPMENT_TEAM" = "U2WQ5695SA";
+				"GENERATE_INFOPLIST_FILE" = "YES";
+				"SDKROOT" = "iphoneos";
+				"SUPPORTED_PLATFORMS" = "iphoneos iphonesimulator macosx";
+				"IPHONEOS_DEPLOYMENT_TARGET" = "17.0";
+				"MACOSX_DEPLOYMENT_TARGET" = "14.0";
+				"TARGETED_DEVICE_FAMILY" = "1";
+				"MARKETING_VERSION" = "0.1.0";
+				"CURRENT_PROJECT_VERSION" = "1";
+				"INFOPLIST_KEY_CFBundleDisplayName" = "Dot Remote";
+				"INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription" = "Connect to your Timemore DOT to show live weight, flow and shot time, and send tare and timer controls.";
+				"INFOPLIST_KEY_UILaunchScreen_Generation" = "YES";
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents" = "YES";
+				"INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone" = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				"ASSETCATALOG_COMPILER_APPICON_NAME" = "AppIcon";
+				"ASSETCATALOG_COMPILER_APPICON_NAME[sdk=macosx*]" = "";
+				"LD_RUNPATH_SEARCH_PATHS" = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+			};
+			"name" = "Debug";
+		};
+		"06D9FAC4492C016BD6137653" = {
+			"isa" = "XCBuildConfiguration";
+			"buildSettings" = {
+				"CLANG_ENABLE_MODULES" = "YES";
+				"CLANG_ENABLE_OBJC_ARC" = "YES";
+				"SWIFT_VERSION" = "6.0";
+				"SWIFT_STRICT_CONCURRENCY" = "complete";
+				"SWIFT_APPROACHABLE_CONCURRENCY" = "YES";
+				"SWIFT_DEFAULT_ACTOR_ISOLATION" = "MainActor";
+				"ENABLE_USER_SCRIPT_SANDBOXING" = "YES";
+				"DEAD_CODE_STRIPPING" = "YES";
+				"SWIFT_OPTIMIZATION_LEVEL" = "-Osize";
+				"SWIFT_COMPILATION_MODE" = "wholemodule";
+				"SWIFT_ACTIVE_COMPILATION_CONDITIONS" = "$(inherited)";
+				"DEBUG_INFORMATION_FORMAT" = "dwarf-with-dsym";
+				"ENABLE_TESTABILITY" = "NO";
+				"ONLY_ACTIVE_ARCH" = "NO";
+			};
+			"name" = "Release";
+		};
+		"470431989E5839FC32F35A62" = {
+			"isa" = "XCBuildConfiguration";
+			"buildSettings" = {
+				"PRODUCT_NAME" = "$(TARGET_NAME)";
+				"PRODUCT_BUNDLE_IDENTIFIER" = "com.matiasmoran.DotRemote";
+				"CODE_SIGN_STYLE" = "Automatic";
+				"DEVELOPMENT_TEAM" = "U2WQ5695SA";
+				"GENERATE_INFOPLIST_FILE" = "YES";
+				"SDKROOT" = "iphoneos";
+				"SUPPORTED_PLATFORMS" = "iphoneos iphonesimulator macosx";
+				"IPHONEOS_DEPLOYMENT_TARGET" = "17.0";
+				"MACOSX_DEPLOYMENT_TARGET" = "14.0";
+				"TARGETED_DEVICE_FAMILY" = "1";
+				"MARKETING_VERSION" = "0.1.0";
+				"CURRENT_PROJECT_VERSION" = "1";
+				"INFOPLIST_KEY_CFBundleDisplayName" = "Dot Remote";
+				"INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription" = "Connect to your Timemore DOT to show live weight, flow and shot time, and send tare and timer controls.";
+				"INFOPLIST_KEY_UILaunchScreen_Generation" = "YES";
+				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents" = "YES";
+				"INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone" = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				"ASSETCATALOG_COMPILER_APPICON_NAME" = "AppIcon";
+				"ASSETCATALOG_COMPILER_APPICON_NAME[sdk=macosx*]" = "";
+				"LD_RUNPATH_SEARCH_PATHS" = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+			};
+			"name" = "Release";
+		};
+		"6EF191848EA5869DA6F07E5A" = {
+			"isa" = "XCConfigurationList";
+			"buildConfigurations" = (
+				"E20609128BE34B268B1C1700",
+				"06D9FAC4492C016BD6137653",
+			);
+			"defaultConfigurationIsVisible" = "0";
+			"defaultConfigurationName" = "Release";
+		};
+		"04B197A664E3BE7BBB66C57C" = {
+			"isa" = "XCConfigurationList";
+			"buildConfigurations" = (
+				"6947E524C2DAB07AB0AD925F",
+				"470431989E5839FC32F35A62",
+			);
+			"defaultConfigurationIsVisible" = "0";
+			"defaultConfigurationName" = "Release";
+		};
+		"5D79666BCAA6648AB8A1735A" = {
+			"isa" = "PBXNativeTarget";
+			"buildConfigurationList" = "04B197A664E3BE7BBB66C57C";
+			"buildPhases" = (
+				"CAF85B0888D78F1F83771A07",
+				"CAFD6B725820BD8EFB592E21",
+				"E89B30AA1DC30A6AD8C34610",
+			);
+			"buildRules" = (
+			);
+			"dependencies" = (
+			);
+			"name" = "DotRemote";
+			"packageProductDependencies" = (
+				"6C74D4DC59E5477786FE8C00",
+			);
+			"productName" = "DotRemote";
+			"productReference" = "A172CEDCAE47474B615C54D5";
+			"productType" = "com.apple.product-type.application";
+		};
+		"985959785319747668373CC6" = {
+			"isa" = "PBXProject";
+			"attributes" = {
+				"BuildIndependentTargetsInParallel" = "1";
+				"LastSwiftUpdateCheck" = "2700";
+				"LastUpgradeCheck" = "2700";
+			};
+			"buildConfigurationList" = "6EF191848EA5869DA6F07E5A";
+			"compatibilityVersion" = "Xcode 14.0";
+			"developmentRegion" = "en";
+			"hasScannedForEncodings" = "0";
+			"knownRegions" = (
+				"en",
+				"Base",
+			);
+			"mainGroup" = "40330AC15B9B4360CF36A5DF";
+			"packageReferences" = (
+				"BC4A71180870F7945155FBB0",
+			);
+			"productRefGroup" = "ED557E3DF9C840564BA98DCB";
+			"projectDirPath" = "";
+			"projectRoot" = "";
+			"targets" = (
+				"5D79666BCAA6648AB8A1735A",
+			);
+		};
+	};
+	"rootObject" = "985959785319747668373CC6";
+}

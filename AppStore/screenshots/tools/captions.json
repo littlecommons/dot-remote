@@ -1,0 +1,9 @@
+{
+  "01-live": {"title": "Your scale, clearly", "subtitle": "Weight, flow and shot time at a glance"},
+  "02-dark": {"title": "Easy on the eyes", "subtitle": "Follows light and dark mode"},
+  "03-auto": {"title": "Time it your way", "subtitle": "Auto timing for espresso and pour-over"},
+  "04-saved-weights": {"title": "Your cups, remembered", "subtitle": "Save cups and servers, see just the coffee"},
+  "05-dose": {"title": "Ratio as you brew", "subtitle": "Enter your dose or weigh it on the scale"},
+  "06-settings": {"title": "Only what you need", "subtitle": "Name and units, saved on your scale"},
+  "07-landscape": {"title": "Room to brew", "subtitle": "Big numbers in landscape too"}
+}

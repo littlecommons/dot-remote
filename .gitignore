@@ -1,0 +1,28 @@
+# macOS
+.DS_Store
+
+# Xcode / Swift build output
+build/
+work/
+DerivedData/
+*.xcarchive
+*.ipa
+*.dSYM.zip
+*.dSYM/
+.build/
+.swiftpm/
+xcuserdata/
+*.xcuserstate
+
+# Signing and secrets: never commit
+*.p8
+*.p12
+*.cer
+*.pem
+*.key
+*.mobileprovision
+.env
+.env.*
+
+# Old development captures (superseded by AppStore/screenshots)
+preview/
