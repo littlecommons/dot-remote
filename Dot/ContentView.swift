@@ -525,12 +525,12 @@ private struct SettingsView: View {
                         .listRowBackground(CalmTheme.surface)
                 }
                 Section {
-                    Link(destination: URL(string: "mailto:hello@getdemora.app?subject=dot%20remote")!) {
+                    Link(destination: URL(string: "mailto:dot@littlecommons.org?subject=dot%20remote")!) {
                         Label("contact us", systemImage: "envelope")
                     }
                     .accessibilityIdentifier("contactLink")
                 } footer: {
-                    Text(verbatim: "hello@getdemora.app").textSelection(.enabled)
+                    Text(verbatim: "dot@littlecommons.org").textSelection(.enabled)
                 }
                 .listRowBackground(CalmTheme.surface)
             }
