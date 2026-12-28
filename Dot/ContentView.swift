@@ -524,6 +524,15 @@ private struct SettingsView: View {
                     Section { Text(message).foregroundStyle(CalmTheme.secondary) }
                         .listRowBackground(CalmTheme.surface)
                 }
+                Section {
+                    Link(destination: URL(string: "mailto:hello@getdemora.app?subject=dot%20remote")!) {
+                        Label("contact us", systemImage: "envelope")
+                    }
+                    .accessibilityIdentifier("contactLink")
+                } footer: {
+                    Text(verbatim: "hello@getdemora.app").textSelection(.enabled)
+                }
+                .listRowBackground(CalmTheme.surface)
             }
             .formStyle(.grouped)
             .textCase(nil)
