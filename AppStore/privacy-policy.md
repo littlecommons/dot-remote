@@ -1,6 +1,6 @@
 # Dot Remote — Privacy Policy
 
-Effective date: December 28, 2026 (published at https://may-blackberryn.github.io/dot-remote/privacy.html)
+Effective date: December 28, 2026 (published at https://littlecommons.github.io/dot-remote/privacy.html)
 Contact: hello@getdemora.app
 
 Dot Remote connects directly to your Timemore DOT coffee scale over Bluetooth.
