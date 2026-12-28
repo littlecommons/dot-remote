@@ -5,8 +5,25 @@ import UIKit
 
 @main
 struct DotRemoteApp: App {
-    @State private var scale = ScaleController()
+    @State private var scale: ScaleController
     @Environment(\.scenePhase) private var scenePhase
+    #if os(iOS)
+    private let activity: BrewActivity
+    @State private var handoff: ScaleHandoff
+    #endif
+
+    init() {
+        let scale = ScaleController()
+        _scale = State(initialValue: scale)
+        #if os(iOS)
+        let activity = BrewActivity(scale: scale)
+        scale.onUpdate = { activity.sync() }
+        self.activity = activity
+        // Created here so a message from the watch is answered even when it
+        // launches the app without a window.
+        _handoff = State(initialValue: ScaleHandoff(scale: scale))
+        #endif
+    }
 
     var body: some Scene {
         WindowGroup {
@@ -31,11 +48,22 @@ struct DotRemoteApp: App {
                         #endif
                     }
                     #endif
+                    #if os(iOS)
+                    guard scenePhase != .background else { return }
+                    #endif
                     scale.activate()
                 }
-                .onChange(of: scenePhase) { _, phase in
-                    if phase == .active { scale.activate() }
-                    else if phase == .background { scale.background() }
+                .onChange(of: scenePhase, initial: true) { _, phase in
+                    #if os(iOS)
+                    handoff.isOnScreen = phase == .active
+                    activity.canStart = phase == .active
+                    #endif
+                    if phase == .active {
+                        scale.activate()
+                        #if os(iOS)
+                        handoff.requestScale()
+                        #endif
+                    } else if phase == .background { leaveScreen() }
                     updateIdleTimer()
                 }
                 .onChange(of: scale.isConnected) { _, _ in updateIdleTimer() }
@@ -61,13 +89,29 @@ struct DotRemoteApp: App {
     @ViewBuilder private var screen: some View {
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("--large-text") {
-            ContentView(scale: scale).environment(\.dynamicTypeSize, .accessibility3)
+            contentView.environment(\.dynamicTypeSize, .accessibility3)
         } else {
-            ContentView(scale: scale)
+            contentView
         }
+        #else
+        contentView
+        #endif
+    }
+
+    private var contentView: some View {
+        #if os(iOS)
+        ContentView(scale: scale, inUseElsewhere: handoff.inUseElsewhere)
         #else
         ContentView(scale: scale)
         #endif
+    }
+
+    /// Stay connected only while the Live Activity shows it.
+    private func leaveScreen() {
+        #if os(iOS)
+        if activity.isEnabled, activity.isShowing { scale.continueInBackground(); return }
+        #endif
+        scale.background()
     }
 
     private func updateIdleTimer() {

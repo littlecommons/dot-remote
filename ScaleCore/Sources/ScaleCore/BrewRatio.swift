@@ -56,6 +56,14 @@ public struct BrewRatioSession: Sendable {
         peakYield = grams
     }
 
+    /// Continues a brew after a dropped connection. The scale keeps its own tare,
+    /// so the reading still counts unless the cup was removed meanwhile.
+    public mutating func resume(previousYield: Double, grams: Double, at time: TimeInterval) -> Bool {
+        guard preparation == .needsTare, grams.isFinite, grams >= previousYield - 2 else { return false }
+        adoptNetYield(grams: grams, at: time)
+        return preparation == .ready
+    }
+
     public mutating func beginCupTare() {
         invalidate()
         preparation = .awaitingAcknowledgement

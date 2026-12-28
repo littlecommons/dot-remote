@@ -41,6 +41,8 @@ private extension View {
 
 struct ContentView: View {
     @Bindable var scale: ScaleController
+    /// The paired watch is on screen and holding the scale.
+    var inUseElsewhere = false
     @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .largeTitle) private var weightSize = 88.0
     @State private var showingConnection = false
@@ -256,6 +258,7 @@ struct ContentView: View {
     @ViewBuilder private var guidance: some View {
         VStack(spacing: 6) {
             if scale.isDemo { Text("preview · simulated readings").font(.footnote) }
+            else if inUseElsewhere, !scale.isConnected { Text("your apple watch is using the scale.\nleave dot remote there first.") }
             else if let message = scale.message { Text(message) }
             else if scale.snapshot.unit == .ounces { Text("ratio and auto timer use grams. change units in settings.") }
             else if !scale.isConnected { Text("turn on your dot and tap connect.\ndisconnect other scale apps first.") }
@@ -469,6 +472,9 @@ private struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var name = ""
     @State private var selectedUnit: WeightUnit = .grams
+    #if os(iOS)
+    @AppStorage(BrewActivity.enabledKey) private var staysConnected = true
+    #endif
     @State private var showingWeights = false
 
     private var validName: Bool { (try? ScaleDeviceName(name)) != nil }
@@ -505,6 +511,15 @@ private struct SettingsView: View {
                         .accessibilityIdentifier("autoBrewEnabled")
                 }
                 .listRowBackground(CalmTheme.surface)
+                #if os(iOS)
+                Section {
+                    Toggle("stay connected in background", isOn: $staysConnected)
+                        .accessibilityIdentifier("backgroundConnection")
+                } footer: {
+                    Text("shows weight and shot time on your lock screen and apple watch. disconnects after 5 minutes without use.")
+                }
+                .listRowBackground(CalmTheme.surface)
+                #endif
                 if let message = scale.message {
                     Section { Text(message).foregroundStyle(CalmTheme.secondary) }
                         .listRowBackground(CalmTheme.surface)

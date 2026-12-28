@@ -50,6 +50,13 @@ final class ScaleController: NSObject {
     }
     private let espressoQuietSeconds = 5.0
 
+    /// Runs after each tick and whenever the link changes, including while the
+    /// iPhone app is in the background and SwiftUI is not updating.
+    @ObservationIgnored var onUpdate: (() -> Void)?
+    @ObservationIgnored var onTargetReached: (() -> Void)?
+    /// The watch loses its link often, so it continues a brew after reconnecting.
+    @ObservationIgnored var resumesBrewAfterReconnect = false
+
     @ObservationIgnored private var manager: CBCentralManager?
     @ObservationIgnored private var peripheral: CBPeripheral?
     @ObservationIgnored private var knownPeripherals: [UUID: CBPeripheral] = [:]
@@ -78,6 +85,10 @@ final class ScaleController: NSObject {
     @ObservationIgnored private var demoDoseArmedAt: TimeInterval?
     @ObservationIgnored private var queuedAutoControl: ScaleControl?
     @ObservationIgnored private var expectedSetting: ScaleSetting?
+    @ObservationIgnored private var released = false
+    @ObservationIgnored private var backgroundIdle: BackgroundIdle?
+    @ObservationIgnored private var targetAlert = TargetYieldAlert()
+    @ObservationIgnored private var interruptedYield: Double?
     private static let deviceKey = "dot.lastPeripheral"
     private static let autoConnectKey = "dot.autoConnect"
     private static let service = CBUUID(string: "FFF0")
@@ -136,8 +147,13 @@ final class ScaleController: NSObject {
 
     func activate() {
         foreground = true
+        backgroundIdle = nil
         startWatchdog()
         if isDemo { return }
+        if released {
+            released = false
+            wantsConnection = true
+        }
         if !wantsConnection, manager == nil,
            UserDefaults.standard.bool(forKey: Self.autoConnectKey),
            let saved = UserDefaults.standard.string(forKey: Self.deviceKey), let id = UUID(uuidString: saved) {
@@ -152,16 +168,44 @@ final class ScaleController: NSObject {
 
     func background() {
         foreground = false
+        backgroundIdle = nil
         manager?.stopScan()
         clearLink()
         phase = .disconnected
         watchdog?.invalidate()
         watchdog = nil
+        onUpdate?()
+    }
+
+    /// Keeps an existing link after the app leaves the screen. It never scans or
+    /// reconnects from the background, and lets go of a scale nobody is using.
+    func continueInBackground() {
+        guard isConnected else { background(); return }
+        foreground = false
+        manager?.stopScan()
+        backgroundIdle = BackgroundIdle(at: ProcessInfo.processInfo.systemUptime)
+    }
+
+    /// Frees the scale for the user's other device. Opening this app again
+    /// reconnects, unlike an explicit disconnect.
+    func release() {
+        guard !isDemo else { return }
+        released = wantsConnection
+        wantsConnection = false
+        wantsDiscovery = false
+        reconnectAt = nil
+        manager?.stopScan()
+        clearLink()
+        phase = .disconnected
+        message = nil
+        onUpdate?()
     }
 
     func startDiscovery() {
         guard !isDemo, !isConnected else { return }
         foreground = true
+        released = false
+        interruptedYield = nil
         wantsDiscovery = true
         wantsConnection = true
         selectedID = nil
@@ -185,12 +229,15 @@ final class ScaleController: NSObject {
     func disconnect() {
         wantsConnection = false
         wantsDiscovery = false
+        released = false
         reconnectAt = nil
         UserDefaults.standard.set(false, forKey: Self.autoConnectKey)
         manager?.stopScan()
         clearLink()
+        interruptedYield = nil
         phase = .disconnected
         message = nil
+        onUpdate?()
     }
 
     func perform(_ control: ScaleControl) {
@@ -207,6 +254,8 @@ final class ScaleController: NSObject {
             resetAutoDetector()
         case .tare:
             resetAutoDetector()
+            interruptedYield = nil
+            targetAlert.reset()
             vesselTare.beginHardwareTare()
             tarePurpose = .cup
             brew.beginCupTare()
@@ -288,6 +337,7 @@ final class ScaleController: NSObject {
         guard canUseSavedWeight, let gross = snapshot.grams(at: now), gross >= -0.2 else { return false }
         resetAutoDetector()
         vesselTare.apply(weight)
+        targetAlert.reset()
         brew.beginSavedWeightBaseline()
         message = nil
         updateBrewMeasurements()
@@ -466,6 +516,11 @@ final class ScaleController: NSObject {
 
     private func tick() {
         now = ProcessInfo.processInfo.systemUptime
+        defer { onUpdate?() }
+        if backgroundIdle != nil {
+            backgroundIdle?.observe(weight: snapshot.displayedWeight(at: now), timer: snapshot.timerState, at: now)
+            if backgroundIdle?.hasExpired(at: now) == true { background(); return }
+        }
         if isDemo {
             if let armed = demoDoseArmedAt, now - armed >= 2, doseCapture.phase.isActive {
                 demoWeight = 180
@@ -547,6 +602,11 @@ final class ScaleController: NSObject {
     }
 
     private func clearLink() {
+        // A saved cup weight is an app offset that ends with the link, so only a
+        // brew tared on the scale itself can continue afterwards.
+        if resumesBrewAfterReconnect, vesselTare.applied == nil, brew.preparation == .ready {
+            interruptedYield = brew.latestYieldGrams
+        }
         let old = peripheral
         peripheral = nil
         old?.delegate = nil
@@ -580,6 +640,13 @@ final class ScaleController: NSObject {
         logger.notice("BLE link ended: \(reason, privacy: .public)")
         clearLink()
         message = reason
+        defer { onUpdate?() }
+        if retry, !foreground {
+            // Nothing wakes the app now. Opening it again reconnects.
+            backgroundIdle = nil
+            phase = .disconnected
+            return
+        }
         if retry, foreground, wantsConnection, selectedID != nil {
             phase = .reconnecting
             reconnectAt = ProcessInfo.processInfo.systemUptime + retryDelay
@@ -687,7 +754,18 @@ final class ScaleController: NSObject {
             else { disarmAuto(); message = "auto timer interrupted. use the timer controls manually." }
         }
         if !autoBrew.phase.isActive { cancelUnsentAutoControl() }
+        let tracked = brew.preparation == .ready ? brew.latestYieldGrams : nil
+        let pause = now - (brew.latestTime ?? now)
         brew.observe(grams: grams, at: now)
+        if resumesBrewAfterReconnect, vesselTare.applied == nil, let tracked, pause > 2,
+           brew.preparation == .needsTare { interruptedYield = tracked }
+        if let previous = interruptedYield, let timer = snapshot.timerState {
+            // A timer that was reset meanwhile means a new brew.
+            if timer != .reset { _ = brew.resume(previousYield: previous, grams: grams, at: now) }
+            interruptedYield = nil
+        }
+        if let recipe = brew.recipe, let yield = brew.freshYield(at: now),
+           targetAlert.observe(yield: yield, target: recipe.targetYieldGrams, at: now) { onTargetReached?() }
         doseCapture.observe(grams: grams, flow: flow, at: now)
         prepareSelectedAuto()
     }

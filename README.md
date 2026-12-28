@@ -1,6 +1,6 @@
 # Dot Remote for iPhone
 
-A native, foreground-only SwiftUI/CoreBluetooth app for the Timemore DOT TES017. One screen shows weight, flow, shot time, scale battery, and connection state. Controls include tare, manual timer start/pause/reset, optional preparation-gated automatic scale timing, saved vessel weights, and native Settings for DOT name/units. Successful commands stay silent; failed or timed-out controls still show recovery messages. The main screen does not scroll at normal text sizes unless the measured viewport is below 200 points; accessibility sizes retain an overflow fallback. Ordinary controls remain pinned; accessibility sizes use one native scroll view for all readouts and controls. A sage-and-charcoal appearance follows the device light/dark setting and keeps the screen calm, with an optional brew-ratio readout. There are no third-party dependencies, accounts, cloud services, analytics, bundled fonts, or shot-history features.
+A native SwiftUI/CoreBluetooth app for the Timemore DOT TES017. One screen shows weight, flow, shot time, scale battery, and connection state. Controls include tare, manual timer start/pause/reset, optional preparation-gated automatic scale timing, saved vessel weights, and native Settings for DOT name/units. Successful commands stay silent; failed or timed-out controls still show recovery messages. The main screen does not scroll at normal text sizes unless the measured viewport is below 200 points; accessibility sizes retain an overflow fallback. Ordinary controls remain pinned; accessibility sizes use one native scroll view for all readouts and controls. A sage-and-charcoal appearance follows the device light/dark setting and keeps the screen calm, with an optional brew-ratio readout. There are no third-party dependencies, accounts, cloud services, analytics, bundled fonts, or shot-history features.
 
 It uses Timemore's published protocol, checked against recordings from a real TES017 scale. It is an independent app, not affiliated with or endorsed by TIMEMORE.
 
@@ -56,11 +56,27 @@ Accessibility Dynamic Type uses one native ScrollView containing all readouts an
 - The selected scale's battery is shown, not the iPhone's battery.
 - The typed command API allows state queries, tare, timer start/pause/reset, validated name writes, and unit writes. There is no raw opcode API, power-off, factory-reset, pairing-reset, or undocumented auto-off command. Settings writes require ACK/readback and never replay/retry.
 - A control that receives no reply times out without retry. Its outcome is unknown; inspect the readings before issuing another control. Read-only state queries can retry twice; Scale → Refresh state offers explicit recovery after that budget is exhausted.
-- Moving the app to the background disconnects and stops scanning. Foreground operation reconnects if a connection is still wanted. The screen stays awake while connected and active.
+- In the background the iPhone app stays connected only while its Live Activity is showing, and otherwise disconnects. It never scans or reconnects from the background. Opening the app reconnects if a connection is still wanted. The screen stays awake while connected and active.
 
 ### Firmware checksum behavior
 
 Real firmware v1.0.4 packets use a reserved zero checksum. This app enables that compatibility behavior only after reading the matching firmware identity. It still validates framing, lengths, signed fields, and documented ranges. Other firmware uses strict CRC checking. Connection details disclose checksum availability. Do not interpret a zero checksum as verified integrity.
+
+## Live Activity
+
+While a scale is connected, the iPhone app shows weight, ratio and shot time on the Lock Screen and in the Dynamic Island. On iOS 18 and watchOS 11 or later the same activity appears in the Smart Stack of a paired Apple Watch. The shot time counts on its own between updates; weight updates at most once a second, and the watch may show it later.
+
+The connection is released after five minutes without a change in weight or timer, or thirty minutes while the timer runs. Dismissing the activity or turning off **stay connected in background** in settings also releases it.
+
+## Apple Watch app
+
+`DotWatch` is an independent watch app (watchOS 10 or later). It talks to the scale directly and does not need the iPhone. It has weight, ratio, shot time, tare and timer controls, and a dose and target ratio set with the Digital Crown. The watch taps your wrist once when the yield reaches dose times ratio. Placing a cup does not trigger it.
+
+The scale accepts one connection. When the watch app opens, an iPhone app in the background lets go of the scale; an iPhone app on screen keeps it. The same applies the other way round.
+
+With the wrist down, watchOS keeps the app in front for about two minutes by default (Settings > General > Return to Clock on the watch), then suspends it and the scale disconnects. The scale runs its own timer, so shot time is not lost. After reconnecting, the app continues the ratio unless the cup was removed or the timer was reset.
+
+None of this has been tested on a physical watch or with a physical scale yet.
 
 ## Settings and automatic timing
 
@@ -90,7 +106,7 @@ xcodebuild -project DotRemote.xcodeproj -scheme DotRemote \
 
 The local ScaleCore package has Swift Testing coverage for real device captures, signed numbers, packet fragmentation/coalescing, CRCs, malformed lengths/ranges, allowed commands, acknowledgement correlation, gram conversion, overloads, stale data, dose stability/capture, tare prerequisites, ratio continuity, settings validation/write frames, unit display gating, automatic-brew modes/thresholds, correlated ACK/readback, and interruption/baseline invalidation. It does not import SwiftUI or CoreBluetooth.
 
-`generate_project.py` creates the checked-in Xcode project without XcodeGen, CocoaPods, or any other project generator dependency. Running it resets the project to its template signing/bundle settings; preserve your chosen identifiers if regenerating.
+`generate_project.py` creates the checked-in Xcode project without XcodeGen, CocoaPods, or any other project generator dependency. Team, bundle identifier and version are constants in that script. Change them there, then run it again.
 
 ## Development preview
 
@@ -110,7 +126,7 @@ Debug-only `--preview` uses simulated data, visibly labeled in the screen, and d
 
 The unsigned arm64 iPhone Release app bundle contained **1,109,486 bytes (1.109 MB)** of files with an earlier sage-theme/inline-ratio build. This is an engineering footprint measurement, not an App Store download/install estimate. Rebuilds and signing can change it. [Apple recommends an app-thinning size report or App Store Connect](https://developer.apple.com/documentation/xcode/reducing-your-app-s-size) for distribution measurements.
 
-The app stores selected peripheral identity, automatic-connection preference, app auto-enable/mode preferences, and named saved-weight JSON in its own UserDefaults. Dose and the applied vessel offset are in memory for this session; the offset is not restored on launch. It does not record shots or raw BLE sessions to disk, make network requests, or transmit measurements. Its privacy manifest declares UserDefaults access for app-owned preferences and monotonic-clock access for stale-reading checks and protocol timeouts. No Bluetooth background mode is enabled.
+The app stores selected peripheral identity, automatic-connection preference, app auto-enable/mode preferences, and named saved-weight JSON in its own UserDefaults. Dose and the applied vessel offset are in memory for this session; the offset is not restored on launch. It does not record shots or raw BLE sessions to disk, make network requests, or transmit measurements. Its privacy manifest declares UserDefaults access for app-owned preferences and monotonic-clock access for stale-reading checks and protocol timeouts. The Bluetooth background mode keeps an existing scale connection alive while the Live Activity is showing.
 
 ## Not yet verified on a physical scale
 
