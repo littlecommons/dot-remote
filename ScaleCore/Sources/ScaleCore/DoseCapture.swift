@@ -39,15 +39,15 @@ public struct DoseCapture: Sendable {
 
     public mutating func acknowledgeTare(succeeded: Bool) {
         guard phase == .awaitingTare else { return }
-        phase = succeeded ? .waitingForZero : .failed("Tare was not confirmed. Start again with the empty container.")
+        phase = succeeded ? .waitingForZero : .failed("tare was not confirmed. start again with the empty container.")
         resetWindow()
     }
 
     public mutating func observe(grams: Double, flow: Double, at time: TimeInterval) {
         guard phase.isActive, phase != .awaitingTare else { return }
-        guard grams.isFinite, flow.isFinite, time.isFinite else { fail("Invalid reading. Start again."); return }
-        if let lastSampleAt, time < lastSampleAt { fail("Readings were interrupted. Start again."); return }
-        if let lastSampleAt, time - lastSampleAt > 2 { fail("Readings were interrupted. Start again."); return }
+        guard grams.isFinite, flow.isFinite, time.isFinite else { fail("invalid reading. start again."); return }
+        if let lastSampleAt, time < lastSampleAt { fail("readings were interrupted. start again."); return }
+        if let lastSampleAt, time - lastSampleAt > 2 { fail("readings were interrupted. start again."); return }
         lastSampleAt = time
         if phase == .waitingForZero {
             guard abs(grams) <= 0.2 else { resetWindow(); return }
@@ -85,8 +85,8 @@ public struct DoseCapture: Sendable {
 
     public mutating func checkTimeout(at time: TimeInterval) {
         guard phase.isActive, let beganAt else { return }
-        if time - beganAt > 120 { fail("Capture timed out. Start again when the grounds are ready.") }
-        else if let lastSampleAt, time - lastSampleAt > 2 { fail("Readings stopped. Reconnect and start again.") }
+        if time - beganAt > 120 { fail("capture timed out. start again when the grounds are ready.") }
+        else if let lastSampleAt, time - lastSampleAt > 2 { fail("readings stopped. reconnect and start again.") }
     }
 
     public mutating func fail(_ reason: String) {

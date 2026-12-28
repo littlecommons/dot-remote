@@ -97,7 +97,7 @@ public struct AutoBrew: Sendable {
     public mutating func commandAcknowledged(_ control: ScaleControl, succeeded: Bool) {
         guard (phase == .starting && control == .start) || (phase == .stopping && control == .pause) else { return }
         if succeeded { acknowledged = true }
-        else { confirmationFailed("The scale did not confirm the auto timer command. Use the timer manually.") }
+        else { confirmationFailed("the scale did not confirm the auto timer command. use the timer manually.") }
     }
 
     public mutating func timerReported(_ timer: ScaleTimerState, isReadback: Bool = false) {
@@ -105,13 +105,13 @@ public struct AutoBrew: Sendable {
         case .starting:
             guard acknowledged, isReadback else { return }
             if timer == .running { phase = startWasManual ? .waitingForFlow : .running; acknowledged = false }
-            else { confirmationFailed("The timer did not start. Use the timer manually.") }
+            else { confirmationFailed("the timer did not start. use the timer manually.") }
         case .running, .waitingForFlow:
             if timer != .running { suspend() } // manual pause never restarts itself
         case .stopping:
             guard acknowledged, isReadback else { return }
             if timer == .paused { phase = .finished; acknowledged = false }
-            else { confirmationFailed("The timer did not pause. Use the timer manually.") }
+            else { confirmationFailed("the timer did not pause. use the timer manually.") }
         case .armed:
             if timer == .running { phase = .waitingForFlow }
             else if timer != .reset { suspend() }
@@ -172,12 +172,12 @@ public struct AutoBrew: Sendable {
             if removalSince == nil { removalSince = time }
             removalSamples += 1
             if let removalSince, time - removalSince >= 0.4, removalSamples >= 3 {
-                return finish(reason: mode == .pourOver ? "Dripper removed" : "Cup removed")
+                return finish(reason: mode == .pourOver ? "dripper removed" : "cup removed")
             }
         } else { removalSince = nil; removalSamples = 0 }
         if mode == .espresso, let beganAt, time - beganAt >= 10,
            peak >= 2, time - lastActivity >= quietSeconds {
-            return finish(reason: "Flow ended")
+            return finish(reason: "flow ended")
         }
         return nil
     }

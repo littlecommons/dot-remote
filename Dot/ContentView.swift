@@ -102,21 +102,21 @@ struct ContentView: View {
             }
             .background(CalmTheme.canvas.ignoresSafeArea())
             .foregroundStyle(CalmTheme.ink)
-            .navigationTitle("Dot Remote")
+            .navigationTitle("dot remote")
             .compactNavigationTitle()
             .calmNavigationSurface()
             .toolbar {
                 ToolbarItem(placement: .navigation) {
-                    Button("Saved weights", systemImage: scale.vesselTare.applied == nil ? "cup.and.saucer" : "cup.and.saucer.fill") { showingWeights = true }
+                    Button("saved weights", systemImage: scale.vesselTare.applied == nil ? "cup.and.saucer" : "cup.and.saucer.fill") { showingWeights = true }
                         .labelStyle(.iconOnly)
-                        .accessibilityValue(scale.vesselTare.applied?.name ?? "None applied")
+                        .accessibilityValue(scale.vesselTare.applied?.name ?? "none applied")
                         .accessibilityIdentifier("savedWeightsButton")
                 }
                 ToolbarItemGroup(placement: .primaryAction) {
-                    Button("Settings", systemImage: "gearshape") { showingSettings = true }
+                    Button("settings", systemImage: "gearshape") { showingSettings = true }
                         .labelStyle(.iconOnly)
                         .accessibilityIdentifier("settingsButton")
-                    Button(scale.isConnected ? "Scale" : "Connect", systemImage: "antenna.radiowaves.left.and.right") {
+                    Button(scale.isConnected ? "scale" : "connect", systemImage: "antenna.radiowaves.left.and.right") {
                         showingConnection = true
                     }
                     .accessibilityIdentifier("connectionButton")
@@ -184,7 +184,7 @@ struct ContentView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             if scale.isConnected, let percent = scale.snapshot.batteryPercent {
                 Label("\(percent)%", systemImage: batterySymbol(percent))
-                    .accessibilityLabel("Scale battery \(percent) percent")
+                    .accessibilityLabel("scale battery \(percent) percent")
                     .fixedSize()
             }
         }
@@ -207,8 +207,8 @@ struct ContentView: View {
         }
         .padding(.vertical, compact ? 0 : 8)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Weight")
-        .accessibilityValue(weight == "—" ? "Unavailable" : "\(weight) \(scale.snapshot.unit == .ounces ? "ounces" : "grams")")
+        .accessibilityLabel("weight")
+        .accessibilityValue(weight == "—" ? "unavailable" : "\(weight) \(scale.snapshot.unit == .ounces ? "ounces" : "grams")")
     }
 
     @ViewBuilder private var secondaryReadouts: some View {
@@ -219,23 +219,23 @@ struct ContentView: View {
     private var flowReadout: some View {
         VStack(spacing: 6) {
             Text(flow).font(.largeTitle.monospacedDigit()).lineLimit(1).minimumScaleFactor(0.7)
-            Text(scale.snapshot.unit == .ounces ? "Flow · oz/s" : "Flow · g/s").font(.body).foregroundStyle(CalmTheme.secondary)
+            Text(scale.snapshot.unit == .ounces ? "flow · oz/s" : "flow · g/s").font(.body).foregroundStyle(CalmTheme.secondary)
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Flow rate")
-        .accessibilityValue(flow == "—" ? "Unavailable" : "\(flow) \(scale.snapshot.unit == .ounces ? "ounces" : "grams") per second")
+        .accessibilityLabel("flow rate")
+        .accessibilityValue(flow == "—" ? "unavailable" : "\(flow) \(scale.snapshot.unit == .ounces ? "ounces" : "grams") per second")
     }
 
     private var timerReadout: some View {
         VStack(spacing: 6) {
             Text(elapsed).font(.largeTitle.monospacedDigit()).lineLimit(1).minimumScaleFactor(0.7)
-            Text("Shot time").font(.body).foregroundStyle(CalmTheme.secondary)
+            Text("shot time").font(.body).foregroundStyle(CalmTheme.secondary)
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Shot time")
-        .accessibilityValue(elapsed == "—:—" ? "Unavailable" : elapsed)
+        .accessibilityLabel("shot time")
+        .accessibilityValue(elapsed == "—:—" ? "unavailable" : elapsed)
     }
 
     private var ratioReadout: some View {
@@ -247,19 +247,19 @@ struct ContentView: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Brew ratio")
+        .accessibilityLabel("brew ratio")
         .accessibilityValue(liveRatio)
-        .accessibilityHint("Set the dry coffee dose")
+        .accessibilityHint("set the dry coffee dose")
         .accessibilityIdentifier("recipeButton")
     }
 
     @ViewBuilder private var guidance: some View {
         VStack(spacing: 6) {
-            if scale.isDemo { Text("Preview · simulated readings").font(.footnote) }
+            if scale.isDemo { Text("preview · simulated readings").font(.footnote) }
             else if let message = scale.message { Text(message) }
-            else if scale.snapshot.unit == .ounces { Text("Ratio and auto timer use grams. Change units in Settings.") }
-            else if !scale.isConnected { Text("Turn on your DOT and tap Connect.\nDisconnect other scale apps first.") }
-            else if !scale.isFresh { Text("Keep the scale awake and nearby. Readings will resume automatically.") }
+            else if scale.snapshot.unit == .ounces { Text("ratio and auto timer use grams. change units in settings.") }
+            else if !scale.isConnected { Text("turn on your dot and tap connect.\ndisconnect other scale apps first.") }
+            else if !scale.isFresh { Text("keep the scale awake and nearby. readings will resume automatically.") }
         }
         .font(.callout)
         .foregroundStyle(CalmTheme.secondary)
@@ -309,29 +309,29 @@ struct ContentView: View {
                     .font(.headline).frame(maxWidth: .infinity, minHeight: 36)
             }
             .buttonStyle(.bordered).controlSize(.large).disabled(!scale.canControlTimer)
-            .accessibilityLabel("Reset timer")
+            .accessibilityLabel("reset timer")
             .accessibilityIdentifier("resetTimerButton")
         }
     }
 
     private var autoPicker: some View {
         HStack(spacing: 12) {
-            Text("Auto").foregroundStyle(CalmTheme.ink)
+            Text("auto").foregroundStyle(CalmTheme.ink)
             Spacer(minLength: 8)
-            Picker("Auto", selection: Binding<AutoBrewMode?>(
+            Picker("auto", selection: Binding<AutoBrewMode?>(
                 get: { scale.autoSelected ? scale.autoMode : nil },
                 set: { scale.selectAutoMode($0) }
             )) {
-                Text("Off").tag(Optional<AutoBrewMode>.none)
-                Text("Pour-over").tag(Optional.some(AutoBrewMode.pourOver))
+                Text("off").tag(Optional<AutoBrewMode>.none)
+                Text("pour-over").tag(Optional.some(AutoBrewMode.pourOver))
                     .disabled(!scale.autoSelected && (!scale.canControlTimer || scale.snapshot.unit != .grams))
-                Text("Espresso").tag(Optional.some(AutoBrewMode.espresso))
+                Text("espresso").tag(Optional.some(AutoBrewMode.espresso))
                     .disabled(!scale.autoSelected && (!scale.canControlTimer || scale.snapshot.unit != .grams))
             }
             .pickerStyle(.menu)
             .labelsHidden()
             .frame(minWidth: 44, minHeight: 44)
-            .accessibilityLabel("Auto brew mode")
+            .accessibilityLabel("auto brew mode")
             .accessibilityIdentifier("autoBrewPicker")
         }
         .font(.subheadline)
@@ -340,10 +340,10 @@ struct ContentView: View {
 
     private var tareButton: some View {
         Button { scale.perform(.tare) } label: {
-            Text("Tare").font(.headline).frame(maxWidth: .infinity, minHeight: 36)
+            Text("tare").font(.headline).frame(maxWidth: .infinity, minHeight: 36)
         }
         .buttonStyle(.bordered).controlSize(.large).disabled(!scale.canControl)
-        .accessibilityHint("Sets the scale's current weight to zero")
+        .accessibilityHint("sets the scale's current weight to zero")
         .accessibilityIdentifier("tareButton")
     }
 
@@ -353,7 +353,7 @@ struct ContentView: View {
                 .font(.headline).frame(maxWidth: .infinity, minHeight: 36)
         }
         .buttonStyle(.borderedProminent).tint(CalmTheme.buttonFill).foregroundStyle(CalmTheme.onAccent).controlSize(.large).disabled(!scale.canControlTimer)
-        .accessibilityLabel(scale.snapshot.timerState == .running ? "Pause timer" : "Start timer")
+        .accessibilityLabel(scale.snapshot.timerState == .running ? "pause timer" : "start timer")
         .accessibilityIdentifier("timerButton")
     }
 
@@ -384,13 +384,13 @@ private struct RecipeView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            Text("Coffee dose").font(.title2.weight(.semibold))
+            Text("coffee dose").font(.title2.weight(.semibold))
             HStack(spacing: 12) {
                 TextField("18", text: $doseText)
                     .decimalEntry()
                     .textFieldStyle(.plain)
                     .font(.largeTitle.monospacedDigit())
-                    .accessibilityLabel("Dry coffee dose in grams")
+                    .accessibilityLabel("dry coffee dose in grams")
                     .disabled(scale.doseCapture.phase.isActive)
                 Text("g").font(.title2).foregroundStyle(CalmTheme.secondary)
             }
@@ -401,16 +401,16 @@ private struct RecipeView: View {
             if capturing {
                 captureControls
             } else if scale.snapshot.timerState != .running {
-                Button("Weigh from scale") { capturing = true }
+                Button("weigh from scale") { capturing = true }
                     .disabled(!scale.canCaptureDose)
-                    .accessibilityHint("Place an empty dosing container on the scale first")
+                    .accessibilityHint("place an empty dosing container on the scale first")
             }
-            Text("Uses the current net weight. Changing dose never tares the scale.")
+            Text("uses the current net weight. changing dose never tares the scale.")
                 .font(.footnote).foregroundStyle(CalmTheme.secondary)
             HStack(spacing: 12) {
-                Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
+                Button("cancel") { dismiss() }.keyboardShortcut(.cancelAction)
                 Spacer()
-                Button("Use dose") {
+                Button("use dose") {
                     if let dose, scale.configureRecipe(dose: dose, target: scale.brew.recipe?.targetRatio ?? 2) { dismiss() }
                 }
                 .buttonStyle(.borderedProminent).tint(CalmTheme.buttonFill)
@@ -446,19 +446,19 @@ private struct RecipeView: View {
     @ViewBuilder private var captureControls: some View {
         switch scale.doseCapture.phase {
         case .idle:
-            Button("Tare empty dosing cup") { scale.beginAutomaticDose() }.disabled(!scale.canCaptureDose)
+            Button("tare empty dosing cup") { scale.beginAutomaticDose() }.disabled(!scale.canCaptureDose)
         case .awaitingTare, .waitingForZero:
-            Text("Let the empty container settle at zero.").foregroundStyle(CalmTheme.secondary)
+            Text("let the empty container settle at zero.").foregroundStyle(CalmTheme.secondary)
         case .waitingForGrounds:
-            Text("Add your dry grounds.").foregroundStyle(CalmTheme.secondary)
+            Text("add your dry grounds.").foregroundStyle(CalmTheme.secondary)
         case .settling:
-            Text("Keep still…").foregroundStyle(CalmTheme.secondary)
+            Text("keep still…").foregroundStyle(CalmTheme.secondary)
         case .captured:
-            Button("Weigh again") { scale.cancelDoseCapture(); scale.beginAutomaticDose() }
+            Button("weigh again") { scale.cancelDoseCapture(); scale.beginAutomaticDose() }
                 .disabled(!scale.canCaptureDose)
         case .failed(let reason):
             Text(reason).font(.callout).foregroundStyle(CalmTheme.secondary)
-            Button("Try again") { scale.cancelDoseCapture(); scale.beginAutomaticDose() }
+            Button("try again") { scale.cancelDoseCapture(); scale.beginAutomaticDose() }
                 .disabled(!scale.canCaptureDose)
         }
     }
@@ -477,31 +477,31 @@ private struct SettingsView: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("Scale name", text: $name)
-                        .accessibilityLabel("Scale name")
+                    TextField("scale name", text: $name)
+                        .accessibilityLabel("scale name")
                     HStack {
                         Text("\(name.utf8.count)/16 bytes").font(.caption).foregroundStyle(CalmTheme.secondary)
                         Spacer()
-                        Button("Save name") { scale.changeName(name) }
+                        Button("save name") { scale.changeName(name) }
                             .disabled(!scale.canEditScaleSettings || !validName || name == scale.deviceName)
                     }
-                    Picker("Unit", selection: $selectedUnit) {
-                        Text("Grams").tag(WeightUnit.grams)
-                        Text("Ounces").tag(WeightUnit.ounces)
+                    Picker("unit", selection: $selectedUnit) {
+                        Text("grams").tag(WeightUnit.grams)
+                        Text("ounces").tag(WeightUnit.ounces)
                     }
                     .disabled(!scale.canEditScaleSettings)
-                } header: { Text("Scale") } footer: {
-                    Text(scale.isConnected ? "Name and units are saved on the DOT. Finish the current brew before changing them." : "Connect your DOT to change its name or units.")
+                } header: { Text("scale") } footer: {
+                    Text(scale.isConnected ? "name and units are saved on the dot. finish the current brew before changing them." : "connect your dot to change its name or units.")
                 }
                 .listRowBackground(CalmTheme.surface)
 
                 Section {
-                    Button("Saved weights", systemImage: "cup.and.saucer") { showingWeights = true }
+                    Button("saved weights", systemImage: "cup.and.saucer") { showingWeights = true }
                 }
                 .listRowBackground(CalmTheme.surface)
 
-                Section("Brewing") {
-                    Toggle("Auto brew", isOn: $scale.autoEnabled)
+                Section("brewing") {
+                    Toggle("auto brew", isOn: $scale.autoEnabled)
                         .accessibilityIdentifier("autoBrewEnabled")
                 }
                 .listRowBackground(CalmTheme.surface)
@@ -511,13 +511,14 @@ private struct SettingsView: View {
                 }
             }
             .formStyle(.grouped)
+            .textCase(nil)
             .scrollContentBackground(.hidden)
             .background(CalmTheme.canvas)
             .foregroundStyle(CalmTheme.ink)
-            .navigationTitle("Settings")
+            .navigationTitle("settings")
             .compactNavigationTitle()
             .calmNavigationSurface()
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("done") { dismiss() } } }
             .sheet(isPresented: $showingWeights) { SavedWeightsView(scale: scale) }
             .onAppear { name = scale.deviceName; selectedUnit = scale.snapshot.unit ?? .grams }
             .onChange(of: selectedUnit) { _, value in
@@ -546,18 +547,18 @@ private struct SavedWeightsView: View {
         NavigationStack {
             List {
                 if let applied = scale.vesselTare.applied {
-                    Section("Applied") {
+                    Section("applied") {
                         LabeledContent(applied.name, value: mass(applied.grams))
-                        Button("Clear saved tare") { scale.clearSavedTare() }
+                        Button("clear saved tare") { scale.clearSavedTare() }
                             .disabled(!scale.canUseSavedWeight)
                     }
                     .listRowBackground(CalmTheme.surface)
                 }
                 Section {
                     if scale.savedWeights.isEmpty {
-                        Text("Save the weight of an empty cup or server to reuse it as a tare.")
+                        Text("save the weight of an empty cup or server to reuse it as a tare.")
                             .foregroundStyle(CalmTheme.secondary)
-                        Button("Add weight", systemImage: "plus") { addWeight() }
+                        Button("add weight", systemImage: "plus") { addWeight() }
                     }
                     ForEach(scale.savedWeights) { weight in
                         HStack(spacing: 12) {
@@ -572,34 +573,35 @@ private struct SavedWeightsView: View {
                                 .frame(minHeight: 44).contentShape(Rectangle())
                             }
                             .buttonStyle(.plain).disabled(!scale.canUseSavedWeight)
-                            .accessibilityHint("Apply this vessel's weight as tare")
+                            .accessibilityHint("apply this vessel's weight as tare")
                             Button { edit(weight) } label: {
                                 Image(systemName: "pencil").frame(minWidth: 44, minHeight: 44)
                             }
-                            .buttonStyle(.borderless).accessibilityLabel("Edit " + weight.name)
+                            .buttonStyle(.borderless).accessibilityLabel("edit " + weight.name)
                         }
                         .contextMenu {
-                            Button("Edit", systemImage: "pencil") { edit(weight) }
-                            Button("Delete", systemImage: "trash", role: .destructive) { scale.deleteWeight(weight.id) }
+                            Button("edit", systemImage: "pencil") { edit(weight) }
+                            Button("delete", systemImage: "trash", role: .destructive) { scale.deleteWeight(weight.id) }
                         }
                         .swipeActions {
-                            Button("Delete", role: .destructive) { scale.deleteWeight(weight.id) }
-                            Button("Edit") { edit(weight) }.tint(CalmTheme.accent)
+                            Button("delete", role: .destructive) { scale.deleteWeight(weight.id) }
+                            Button("edit") { edit(weight) }.tint(CalmTheme.accent)
                         }
                     }
-                } header: { Text("Saved weights") } footer: {
-                    Text("Zero the empty DOT before applying a saved weight. Use grams and pause the timer first. Tare clears the applied weight.")
+                } header: { Text("saved weights") } footer: {
+                    Text("zero the empty dot before applying a saved weight. use grams and pause the timer first. tare clears the applied weight.")
                 }
                 .listRowBackground(CalmTheme.surface)
             }
+            .textCase(nil)
             .scrollContentBackground(.hidden)
             .background(CalmTheme.canvas)
             .foregroundStyle(CalmTheme.ink)
-            .navigationTitle("Saved weights")
+            .navigationTitle("saved weights")
             .compactNavigationTitle().calmNavigationSurface()
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } }
-                ToolbarItem(placement: .primaryAction) { Button("Add weight", systemImage: "plus") { addWeight() } }
+                ToolbarItem(placement: .cancellationAction) { Button("done") { dismiss() } }
+                ToolbarItem(placement: .primaryAction) { Button("add weight", systemImage: "plus") { addWeight() } }
             }
             .sheet(isPresented: $showingEditor) { SavedWeightEditor(scale: scale, weight: editing) }
             #if DEBUG
@@ -635,29 +637,30 @@ private struct SavedWeightEditor: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("Name, e.g. espresso cup", text: $name).accessibilityLabel("Vessel name")
+                    TextField("name, e.g. espresso cup", text: $name).accessibilityLabel("vessel name")
                     HStack {
-                        TextField("Weight", text: $weightText).decimalEntry().accessibilityLabel("Empty vessel weight in grams")
+                        TextField("weight", text: $weightText).decimalEntry().accessibilityLabel("empty vessel weight in grams")
                         Text("g").foregroundStyle(CalmTheme.secondary)
                     }
-                    Button("Capture current weight", systemImage: "scalemass") {
+                    Button("capture current weight", systemImage: "scalemass") {
                         if let value = scale.snapshot.grams(at: scale.now) {
                             weightText = value.formatted(.number.grouping(.never).precision(.fractionLength(1)))
                         }
                     }
                     .disabled(!scale.canCaptureVesselWeight)
                 } footer: {
-                    Text("Weigh the empty vessel on a zeroed DOT, or enter its known weight in grams.")
+                    Text("weigh the empty vessel on a zeroed dot, or enter its known weight in grams.")
                 }
                 .listRowBackground(CalmTheme.surface)
             }
+            .textCase(nil)
             .scrollContentBackground(.hidden).background(CalmTheme.canvas).foregroundStyle(CalmTheme.ink)
-            .navigationTitle(weight == nil ? "Add weight" : "Edit weight")
+            .navigationTitle(weight == nil ? "add weight" : "edit weight")
             .compactNavigationTitle().calmNavigationSurface()
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") {
+                    Button("save") {
                         if let grams, scale.saveWeight(id: weight?.id, name: name, grams: grams) { dismiss() }
                     }.disabled(!valid)
                 }
@@ -681,9 +684,9 @@ private struct ConnectionView: View {
                 if scale.isConnected {
                     Section {
                         Label(scale.deviceName, systemImage: "checkmark.circle.fill")
-                        Button("Refresh state") { scale.refreshState() }.disabled(scale.busy || scale.isDemo)
-                        Button("Disconnect") { scale.disconnect() }
-                    } header: { Text("Connected scale") }
+                        Button("refresh state") { scale.refreshState() }.disabled(scale.busy || scale.isDemo)
+                        Button("disconnect") { scale.disconnect() }
+                    } header: { Text("connected scale") }
                 } else {
                     Section {
                         HStack {
@@ -707,43 +710,44 @@ private struct ConnectionView: View {
                         if scale.needsBluetoothSettings {
                             #if os(iOS)
                             if let url = URL(string: UIApplication.openSettingsURLString) {
-                                Link("Open Settings", destination: url)
+                                Link("open settings", destination: url)
                             }
                             #endif
                         } else {
-                            Button("Search again") { scale.startDiscovery() }
+                            Button("search again") { scale.startDiscovery() }
                                 .disabled(scale.phase == .connecting || scale.phase == .identifying)
                         }
-                    } header: { Text("Nearby scales") } footer: {
-                        Text("Wake your DOT and disconnect the Timemore app or Mac display. Select your scale to connect.")
+                    } header: { Text("nearby scales") } footer: {
+                        Text("wake your dot and disconnect the timemore app or mac display. select your scale to connect.")
                     }
                 }
                 if !scale.model.isEmpty {
-                    Section("Device") {
-                        LabeledContent("Model", value: scale.model)
-                        LabeledContent("Firmware", value: scale.firmware.isEmpty ? "Unknown" : scale.firmware)
-                        if !scale.manufacturer.isEmpty { LabeledContent("Manufacturer", value: scale.manufacturer) }
+                    Section("device") {
+                        LabeledContent("model", value: scale.model)
+                        LabeledContent("firmware", value: scale.firmware.isEmpty ? "unknown" : scale.firmware)
+                        if !scale.manufacturer.isEmpty { LabeledContent("manufacturer", value: scale.manufacturer) }
                     }
                     Section {
-                        LabeledContent("Packet checksum", value: checksumStatus)
+                        LabeledContent("packet checksum", value: checksumStatus)
                         if scale.rejectedPackets > 0 {
-                            LabeledContent("Rejected packets", value: "\(scale.rejectedPackets)")
+                            LabeledContent("rejected packets", value: "\(scale.rejectedPackets)")
                         }
-                    } header: { Text("Diagnostics") } footer: {
+                    } header: { Text("diagnostics") } footer: {
                         Text(scale.firmware == "v1.0.4"
-                             ? "This DOT firmware omits packet checksums. The app still validates packet structure and value ranges."
-                             : "Checksums are validated strictly. Zero-checksum compatibility has only been verified on firmware v1.0.4.")
+                             ? "this dot firmware omits packet checksums. the app still validates packet structure and value ranges."
+                             : "checksums are validated strictly. zero-checksum compatibility has only been verified on firmware v1.0.4.")
                     }
                 }
             }
             .formStyle(.grouped)
+            .textCase(nil)
             .scrollContentBackground(.hidden)
             .background(CalmTheme.canvas)
             .foregroundStyle(CalmTheme.ink)
-            .navigationTitle("Your scale")
+            .navigationTitle("your scale")
             .compactNavigationTitle()
             .calmNavigationSurface()
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("done") { dismiss() } } }
             .onAppear { if !scale.isConnected { scale.startDiscovery() } }
         }
         .tint(CalmTheme.accent)
@@ -755,9 +759,9 @@ private struct ConnectionView: View {
 
     private var checksumStatus: String {
         switch scale.snapshot.integrity {
-        case .verified: "Verified"
-        case .unavailable: "Unavailable"
-        case nil: "Checking"
+        case .verified: "verified"
+        case .unavailable: "unavailable"
+        case nil: "checking"
         }
     }
 }

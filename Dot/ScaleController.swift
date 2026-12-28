@@ -22,7 +22,7 @@ final class ScaleController: NSObject {
     private(set) var phase: ConnectionPhase = .disconnected
     private(set) var snapshot = ScaleSnapshot()
     private(set) var nearby: [NearbyScale] = []
-    private(set) var deviceName = "Timemore DOT"
+    private(set) var deviceName = "timemore dot"
     private(set) var model = ""
     private(set) var firmware = ""
     private(set) var manufacturer = ""
@@ -119,18 +119,18 @@ final class ScaleController: NSObject {
     var needsBluetoothSettings: Bool { !isDemo && CBManager.authorization == .denied }
     var status: String {
         switch phase {
-        case .disconnected: "Not connected"
-        case .searching: "Looking for your DOT…"
-        case .connecting: "Connecting…"
-        case .identifying: "Checking scale…"
-        case .reconnecting: "Reconnecting…"
+        case .disconnected: "not connected"
+        case .searching: "looking for your dot…"
+        case .connecting: "connecting…"
+        case .identifying: "checking scale…"
+        case .reconnecting: "reconnecting…"
         case .unavailable(let reason): reason
         case .connected:
-            if snapshot.measurement?.overloaded == true { "Scale overloaded" }
-            else if snapshot.unit == .ounces { "Scale is set to ounces" }
-            else if snapshot.unit == nil || snapshot.timerState == nil { "Waiting for scale settings…" }
-            else if !isFresh { "Waiting for fresh readings…" }
-            else { "Connected" }
+            if snapshot.measurement?.overloaded == true { "scale overloaded" }
+            else if snapshot.unit == .ounces { "scale is set to ounces" }
+            else if snapshot.unit == nil || snapshot.timerState == nil { "waiting for scale settings…" }
+            else if !isFresh { "waiting for fresh readings…" }
+            else { "connected" }
         }
     }
 
@@ -305,7 +305,7 @@ final class ScaleController: NSObject {
     func changeUnit(_ unit: WeightUnit) { writeSetting(.unit(unit)) }
 
     func changeName(_ name: String) {
-        guard let valid = try? ScaleDeviceName(name) else { message = "Use 1–16 UTF-8 bytes without control characters."; return }
+        guard let valid = try? ScaleDeviceName(name) else { message = "use 1–16 utf-8 bytes without control characters."; return }
         writeSetting(.name(valid))
     }
 
@@ -427,7 +427,7 @@ final class ScaleController: NSObject {
         }
         if ProcessInfo.processInfo.arguments.contains("--auto-on") { autoSelected = true }
         if ProcessInfo.processInfo.arguments.contains("--weights") {
-            savedWeights = [try! SavedWeight(name: "Espresso cup", grams: 92.4), try! SavedWeight(name: "Pour-over server", grams: 319.9)]
+            savedWeights = [try! SavedWeight(name: "espresso cup", grams: 92.4), try! SavedWeight(name: "pour-over server", grams: 319.9)]
         }
         updateDemo()
         startWatchdog()
@@ -488,7 +488,7 @@ final class ScaleController: NSObject {
         prepareSelectedAuto()
         if !autoBrew.phase.isActive { cancelUnsentAutoControl() }
         if let deadline = connectionDeadline, now >= deadline {
-            fail("Connection timed out. Wake the scale and try again.", retry: true)
+            fail("connection timed out. wake the scale and try again.", retry: true)
             return
         }
         if let next = reconnectAt, now >= next, foreground, wantsConnection {
@@ -499,18 +499,18 @@ final class ScaleController: NSObject {
             if case .control(let action) = sent.request {
                 if action == .tare { finishTare(succeeded: false, outcomeKnown: false) }
                 disarmAuto()
-                message = "No reply for \(action.rawValue). The result is unknown; the command was not retried."
+                message = "no reply for \(action.rawValue). the result is unknown; the command was not retried."
             } else if case .setting(let setting) = sent.request {
-                message = "No reply for the setting change. Checking the scale; the write was not retried."
+                message = "no reply for the setting change. checking the scale; the write was not retried."
                 queue.append(.read(setting.query))
             } else if let retry = readRecovery.retry(after: sent.request) {
                 queue.append(retry)
             } else {
                 if case .read(let query) = sent.request, query == expectedSetting?.query { expectedSetting = nil }
                 if case .read(.timer) = sent.request, autoBrew.phase.isActive {
-                    autoBrew.confirmationFailed("Could not verify the auto timer state. Use the timer manually.")
+                    autoBrew.confirmationFailed("could not verify the auto timer state. use the timer manually.")
                 }
-                message = "Couldn't read the scale settings. Open Scale and tap Refresh state to try again."
+                message = "couldn't read the scale settings. open scale and tap refresh state to try again."
                 logger.notice("A state query exhausted its read-only retry budget")
             }
             pending = nil
@@ -523,7 +523,7 @@ final class ScaleController: NSObject {
             if tarePurpose != .ordinary { finishTare(succeeded: false) }
             disarmAuto()
             expectedSetting = nil
-            message = "Bluetooth is busy. Try the control again."
+            message = "bluetooth is busy. try the control again."
         }
     }
 
@@ -541,7 +541,7 @@ final class ScaleController: NSObject {
         next.delegate = self
         phase = .connecting
         message = nil
-        deviceName = next.name ?? "Timemore DOT"
+        deviceName = next.name ?? "timemore dot"
         connectionDeadline = ProcessInfo.processInfo.systemUptime + 15
         manager?.connect(next, options: nil)
     }
@@ -569,7 +569,7 @@ final class ScaleController: NSObject {
         expectedSetting = nil
         disarmAuto()
         brew.invalidate()
-        if doseCapture.phase.isActive { doseCapture.fail("Connection lost. Reconnect and start again.") }
+        if doseCapture.phase.isActive { doseCapture.fail("connection lost. reconnect and start again.") }
         tarePurpose = .ordinary
         model = ""
         firmware = ""
@@ -594,7 +594,7 @@ final class ScaleController: NSObject {
         guard discoveredServices.contains(Self.information), discoveredServices.contains(Self.service),
               remainingReads.isEmpty, let peripheral, let uplink, downlink != nil else { return }
         guard model == "TES017" else {
-            fail("This device is not a Timemore DOT TES017.", retry: false)
+            fail("this device is not a timemore dot tes017.", retry: false)
             return
         }
         // Zero-CRC compatibility is backed by the physical v1.0.4 recording.
@@ -630,7 +630,7 @@ final class ScaleController: NSObject {
                     brew.invalidate()
                     vesselTare.clear()
                     disarmAuto()
-                    if doseCapture.phase.isActive { doseCapture.fail("Units changed. Set the scale to grams and start again.") }
+                    if doseCapture.phase.isActive { doseCapture.fail("units changed. set the scale to grams and start again.") }
                 }
                 snapshot.apply(event, at: now, integrity: frame.integrity)
                 if case .deviceName(let name) = event { deviceName = name }
@@ -645,11 +645,11 @@ final class ScaleController: NSObject {
                     pending = nil
                     if case .read(.unit) = sent.request { unitChangePending = false }
                     if case .read(let query) = sent.request, let expected = expectedSetting, query == expected.query {
-                        message = expected.matches(event) ? nil : "The scale did not keep the requested setting. Try again."
+                        message = expected.matches(event) ? nil : "the scale did not keep the requested setting. try again."
                         expectedSetting = nil
                     }
                     if case .acknowledgement(_, let succeeded) = event, case .setting(let setting) = sent.request {
-                        message = succeeded ? nil : "The scale could not save that setting."
+                        message = succeeded ? nil : "the scale could not save that setting."
                         readRecovery.reset(setting.query)
                         queue.append(.read(setting.query))
                     }
@@ -657,7 +657,7 @@ final class ScaleController: NSObject {
                        case .control(let action) = sent.request {
                         if action == .tare { finishTare(succeeded: succeeded) }
                         autoBrew.commandAcknowledged(action, succeeded: succeeded)
-                        message = succeeded ? nil : "The scale could not complete \(action.rawValue)."
+                        message = succeeded ? nil : "the scale could not complete \(action.rawValue)."
                         if succeeded, action != .tare {
                             readRecovery.reset(.timer)
                             queue.append(.read(.timer))
@@ -677,14 +677,14 @@ final class ScaleController: NSObject {
     private func updateBrewMeasurements() {
         if vesselTare.hardwareTarePending { return }
         guard !unitChangePending, let grams = netGrams, let flow = snapshot.gramsPerSecond(at: now) else {
-            if doseCapture.phase.isActive { doseCapture.fail("A valid gram reading is needed. Start again.") }
+            if doseCapture.phase.isActive { doseCapture.fail("a valid gram reading is needed. start again.") }
             brew.invalidate()
             disarmAuto()
             return
         }
         if autoSelected, let action = autoBrew.observe(grams: grams, at: now) {
             if canControlTimer { enqueueControl(action, automatic: true) }
-            else { disarmAuto(); message = "Auto timer interrupted. Use the timer controls manually." }
+            else { disarmAuto(); message = "auto timer interrupted. use the timer controls manually." }
         }
         if !autoBrew.phase.isActive { cancelUnsentAutoControl() }
         brew.observe(grams: grams, at: now)
@@ -699,15 +699,15 @@ extension ScaleController: @preconcurrency CBCentralManagerDelegate {
         case .poweredOn: if wantsConnection, foreground { scan() }
         case .poweredOff:
             clearLink()
-            phase = .unavailable("Turn on Bluetooth to connect.")
+            phase = .unavailable("turn on bluetooth to connect.")
         case .unauthorized:
             clearLink()
-            phase = .unavailable("Allow Bluetooth access in Settings.")
+            phase = .unavailable("allow bluetooth access in settings.")
         case .unsupported:
             clearLink()
-            phase = .unavailable("Bluetooth LE is unavailable on this device.")
+            phase = .unavailable("bluetooth le is unavailable on this device.")
         case .resetting, .unknown: clearLink(); phase = .connecting
-        @unknown default: clearLink(); phase = .unavailable("Bluetooth is unavailable.")
+        @unknown default: clearLink(); phase = .unavailable("bluetooth is unavailable.")
         }
     }
 
@@ -721,7 +721,7 @@ extension ScaleController: @preconcurrency CBCentralManagerDelegate {
         }
         guard wantsDiscovery else { return }
         let item = NearbyScale(id: found.identifier,
-                               name: advertisementData[CBAdvertisementDataLocalNameKey] as? String ?? found.name ?? "Nearby scale",
+                               name: advertisementData[CBAdvertisementDataLocalNameKey] as? String ?? found.name ?? "nearby scale",
                                signal: RSSI.intValue)
         nearby.removeAll { $0.id == item.id }
         nearby.append(item)
@@ -737,13 +737,13 @@ extension ScaleController: @preconcurrency CBCentralManagerDelegate {
 
     func centralManager(_ central: CBCentralManager, didFailToConnect failed: CBPeripheral, error: (any Error)?) {
         guard peripheral === failed else { return }
-        fail("Could not connect. Close other scale apps and wake your DOT.", retry: true)
+        fail("could not connect. close other scale apps and wake your dot.", retry: true)
     }
 
     func centralManager(_ central: CBCentralManager, didDisconnectPeripheral disconnected: CBPeripheral,
                         error: (any Error)?) {
         guard peripheral === disconnected else { return }
-        fail("Connection lost. Waiting for your DOT.", retry: true)
+        fail("connection lost. waiting for your dot.", retry: true)
     }
 }
 
@@ -753,7 +753,7 @@ extension ScaleController: @preconcurrency CBPeripheralDelegate {
         guard error == nil, let services = device.services,
               services.contains(where: { $0.uuid == Self.service }),
               services.contains(where: { $0.uuid == Self.information }) else {
-            fail("The scale's required Bluetooth services are missing.", retry: false)
+            fail("the scale's required bluetooth services are missing.", retry: false)
             return
         }
         for service in services {
@@ -768,7 +768,7 @@ extension ScaleController: @preconcurrency CBPeripheralDelegate {
     func peripheral(_ device: CBPeripheral, didDiscoverCharacteristicsFor service: CBService, error: (any Error)?) {
         guard peripheral === device else { return }
         guard error == nil, let characteristics = service.characteristics else {
-            fail("Could not discover the scale's Bluetooth characteristics.", retry: true)
+            fail("could not discover the scale's bluetooth characteristics.", retry: true)
             return
         }
         discoveredServices.insert(service.uuid)
@@ -776,12 +776,12 @@ extension ScaleController: @preconcurrency CBPeripheralDelegate {
             uplink = characteristics.first { $0.uuid == CBUUID(string: "FFF1") && $0.properties.contains(.notify) }
             downlink = characteristics.first { $0.uuid == CBUUID(string: "FFF2") && $0.properties.contains(.writeWithoutResponse) }
             guard uplink != nil, downlink != nil else {
-                fail("This scale is missing the expected data or control channel.", retry: false)
+                fail("this scale is missing the expected data or control channel.", retry: false)
                 return
             }
         } else {
             guard characteristics.contains(where: { $0.uuid == Self.modelNumber && $0.properties.contains(.read) }) else {
-                fail("The scale could not be identified safely.", retry: false)
+                fail("the scale could not be identified safely.", retry: false)
                 return
             }
             for characteristic in characteristics where characteristic.properties.contains(.read) {
@@ -800,7 +800,7 @@ extension ScaleController: @preconcurrency CBPeripheralDelegate {
         }
         guard remainingReads.contains(characteristic.uuid) else { return }
         guard error == nil, let data = characteristic.value, let text = String(data: data, encoding: .utf8) else {
-            fail("Could not read the scale identity.", retry: false)
+            fail("could not read the scale identity.", retry: false)
             return
         }
         let value = text.trimmingCharacters(in: .whitespacesAndNewlines.union(.controlCharacters))
@@ -818,7 +818,7 @@ extension ScaleController: @preconcurrency CBPeripheralDelegate {
                     error: (any Error)?) {
         guard peripheral === device, characteristic.uuid == CBUUID(string: "FFF1") else { return }
         guard error == nil, characteristic.isNotifying else {
-            fail("Could not subscribe to scale readings.", retry: true)
+            fail("could not subscribe to scale readings.", retry: true)
             return
         }
         connectionDeadline = nil
