@@ -1,6 +1,6 @@
 # Device installation
 
-Installed and launched Dot Remote successfully on the user-selected **iphone de may — iPhone 16** on November 16, 2026.
+Installed and launched Dot Remote successfully on an iPhone 16 on November 16, 2026.
 
 - Bundle identifier: `com.matiasmoran.DotRemote`
 - Build: signed development Debug build, version 0.1.0

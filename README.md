@@ -2,18 +2,18 @@
 
 A native, foreground-only SwiftUI/CoreBluetooth app for the Timemore DOT TES017. One screen shows weight, flow, shot time, scale battery, and connection state. Controls include tare, manual timer start/pause/reset, optional preparation-gated automatic scale timing, saved vessel weights, and native Settings for DOT name/units. Successful commands stay silent; failed or timed-out controls still show recovery messages. The main screen does not scroll at normal text sizes unless the measured viewport is below 200 points; accessibility sizes retain an overflow fallback. Ordinary controls remain pinned; accessibility sizes use one native scroll view for all readouts and controls. A sage-and-charcoal appearance follows the device light/dark setting and keeps the screen calm, with an optional brew-ratio readout. There are no third-party dependencies, accounts, cloud services, analytics, bundled fonts, or shot-history features.
 
-This app uses the same official protocol and device measurements as the Python Mac prototype. [Original project](/Users/matiasmoran/Documents/Codex/2026-11-15/hell/outputs/timemore-dot/README.md) · [Protocol notes](/Users/matiasmoran/Documents/Codex/2026-11-15/hell/outputs/timemore-dot/docs/protocol-notes.md)
+It uses Timemore's published protocol, checked against recordings from a real TES017 scale. It is an independent app, not affiliated with or endorsed by TIMEMORE.
 
 ## Open and run on your iPhone
 
 1. Open **DotRemote.xcodeproj** in Xcode.
-2. Signing is configured for the user's Matias Moran development team with bundle identifier `com.matiasmoran.DotRemote`. If using a different account, select your team and an identifier you own in **Signing & Capabilities**.
+2. In **Signing & Capabilities**, select your own team and a bundle identifier you own. The checked-in values belong to the published app.
 3. Select your iPhone as the run destination and Run. The deployment target is iOS 17.0; this source was built with Xcode 27.2 / Swift 6.4.
-4. Turn on the DOT. Stop the Mac live-display client and disconnect the official Timemore app first.
+4. Turn on the DOT. Disconnect the official Timemore app and any other scale app first.
 5. Tap **Connect**, allow Bluetooth access, and select your DOT. The app verifies model TES017 before subscribing or sending any protocol requests.
 6. Place a cup, pour, and check the live values. Tare and timer controls wait for protocol acknowledgements. The timer is the scale's timer, not a separate phone stopwatch.
 
-Only sign and run on the iPhone you intend to test. A Debug build has been signed successfully with the user's development team and its signature verified. Earlier versions were installed and launched on the user-selected paired iPhone 16, “iphone de may.” The final landscape build is installed; automatic launch was denied while the phone was locked, so unlock and open it manually. Nothing has been uploaded to TestFlight or submitted to the App Store.
+Only sign and run on the iPhone you intend to test.
 
 ## Brew ratio
 
@@ -52,7 +52,7 @@ Accessibility Dynamic Type uses one native ScrollView containing all readouts an
 - Reconnection scans for that same peripheral, with delays capped at 15 seconds. Commands are discarded on disconnect and are never replayed.
 - A sample older than two seconds is unavailable. It does not remain on screen as if live.
 - Settings can change the DOT between grams and ounces. A pending unit write invalidates old measurements and suppresses weight/flow until unit readback, avoiding optimistic relabeling. Ratio and automatic timing require grams.
-- Weight counts divide by ten, physically verified with the user's 319.9–320.0 g reference cup on TES017 v1.0.4.
+- Weight counts divide by ten, physically verified with a 319.9–320.0 g reference cup on TES017 v1.0.4.
 - The selected scale's battery is shown, not the iPhone's battery.
 - The typed command API allows state queries, tare, timer start/pause/reset, validated name writes, and unit writes. There is no raw opcode API, power-off, factory-reset, pairing-reset, or undocumented auto-off command. Settings writes require ACK/readback and never replay/retry.
 - A control that receives no reply times out without retry. Its outcome is unknown; inspect the readings before issuing another control. Read-only state queries can retry twice; Scale → Refresh state offers explicit recovery after that budget is exhausted.
@@ -106,32 +106,16 @@ open -n work/mac-preview/Build/Products/Debug/DotRemote.app --args --preview --r
 
 Debug-only `--preview` uses simulated data, visibly labeled in the screen, and does not initialize Bluetooth. `--ratio` seeds an 18 g / 1:2 recipe; `--large-text` selects accessibility-sized text. The app follows system appearance. Debug-only simulated previews accept `--light` or `--dark`; production has no appearance override. Release builds cannot enter preview through those flags. A Mac preview is not an iPhone screenshot or proof of iPhone BLE operation.
 
-Earlier Mac and Duo Simulator captures in `preview/` record preceding UI versions. The current picker and saved-weight captures are listed below; older blue-button captures do not certify the current Auto UI. Provenance records source/device/simulated-data boundaries.
-
 ## Size and privacy
 
 The unsigned arm64 iPhone Release app bundle contained **1,109,486 bytes (1.109 MB)** of files with an earlier sage-theme/inline-ratio build. This is an engineering footprint measurement, not an App Store download/install estimate. Rebuilds and signing can change it. [Apple recommends an app-thinning size report or App Store Connect](https://developer.apple.com/documentation/xcode/reducing-your-app-s-size) for distribution measurements.
 
 The app stores selected peripheral identity, automatic-connection preference, app auto-enable/mode preferences, and named saved-weight JSON in its own UserDefaults. Dose and the applied vessel offset are in memory for this session; the offset is not restored on launch. It does not record shots or raw BLE sessions to disk, make network requests, or transmit measurements. Its privacy manifest declares UserDefaults access for app-owned preferences and monotonic-clock access for stale-reading checks and protocol timeouts. No Bluetooth background mode is enabled.
 
-## Current verification and remaining device validation
+## Not yet verified on a physical scale
 
-The historical `.impeccable` files and `DESIGN.md` referenced below are in the [original project](/Users/matiasmoran/Documents/Codex/2026-11-15/hell/outputs/timemore-dot/README.md).
+Name and unit writes, automatic timing thresholds, saved cup weights, ounce calibration, VoiceOver, keyboard use and landscape have only been checked in tests or with simulated readings. Ounce conversion is an engineering inference.
 
-The preceding picker build passed 47 Swift core tests (workspace `work/swift-tests.log`), signed iPhone Debug and Simulator builds, and host controller smoke checks for saved tare, replacement without stacking, applied-library snapshot independence, live dose edits while timing, manual Start waiting for qualifying flow, and Auto mode selection/Off/reselection. Build and smoke logs live in the workspace `work/` directory, outside this project root. These checks establish software behavior, not physical brew validation.
+## License
 
-Pre-landscape native captures are `.impeccable/review/auto-picker-off.png`, `auto-picker-espresso.png`, `auto-picker-dark.png`, and `auto-picker-large.png`, plus `saved-weights.png`, `weight-editor.png`, and `saved-settings.png` in that directory. They are iPhone Duo iOS 27.2 Simulator display 1 with DEBUG simulated readings, not physical iPhone 16 captures. Hashes and provenance are in `.impeccable/preview-provenance.json`. Earlier blue Auto-button and simplified-UI captures are historical evidence only. The HTML/CSS detector does not evaluate this native SwiftUI surface; no native detector result is claimed. The target is iPhone only, with no iPad claim.
-
-The final landscape build is installed on the user-selected “iphone de may”; automatic launch was denied while locked. Earlier versions launched successfully, but that does not establish launch or physical QA of this build. Physical BLE name/unit writes/readback, automatic thresholds, saved tare on the DOT, VoiceOver, keyboard, landscape, and ounce calibration remain unverified. Ounce conversion remains engineering inference.
-
-The incumbent `DESIGN.md` and `.impeccable/design.json` are preserved. Their superseded feature and verification statements are overridden by `.impeccable/extensions/saved-weights-auto-picker.md` and the newer `.impeccable/extensions/landscape-launch.md`; their identity, sage palette, typography, and unrelated guidance remain authoritative. No new brand or visual world is introduced.
-
-## Landscape and provisional launch kit
-
-The original project holds the [provisional launch kit](/Users/matiasmoran/Documents/Codex/2026-11-15/hell/outputs/timemore-dot/release/app-store/README.md), the [metadata draft](/Users/matiasmoran/Documents/Codex/2026-11-15/hell/outputs/timemore-dot/release/app-store/metadata-draft.json), and the [privacy policy draft](/Users/matiasmoran/Documents/Codex/2026-11-15/hell/outputs/timemore-dot/release/privacy-policy-draft.md). Six naming options are Dot Remote, Brewline, Pour Signal, Quiet Brew, Gramline, and Dose & Flow; Dot Remote remains the provisional current identity. App Store description/keywords and GitHub description/topics are drafts. The kit records Apple references and field counts: name 10 characters, subtitle 26, promotional text 141, ASCII keywords 90 bytes, and description 1,335 characters. No name availability, license choice, public source repository, store upload, or hosted support/privacy URL is established. URL placeholders must be replaced before publication. “Open source” in draft marketing copy is contingent on publishing source under the chosen license.
-
-The final source, including the accessibility scrolling fix, passes signed physical-iPhone Debug, Simulator Debug, and unsigned physical-iPhone Release builds. The final scoped review in `.impeccable/review/landscape-review.md` records **SHIP** for the accessibility layout fix: the P1 is resolved, all nine PNGs were reopened, and no ordinary-layout regression was observed. This verdict does not certify physical DOT/BLE, VoiceOver, or App Store screenshot readiness. The prior 47 core tests and controller smoke evidence remain applicable because this refinement does not change core/controller behavior; they were not rerun for this layout-only change.
-
-The final batch contains nine PNG captures and nine direct native JPEG counterparts in `preview/launch/`: portrait-light, portrait-dark, landscape-light, landscape-dark, landscape-right, landscape-large-text, landscape-large-text-scrolled, saved-weights, and settings. All 18 were opened and validated. The accessibility captures show complete weight and grams, with the scrolled capture also showing ratio. JPEGs have no alpha; raw QA PNGs retain alpha. These are native iPhone Duo iOS 27.2 Simulator display 1 images with labeled simulated data, not physical iPhone 16 images. `.impeccable/preview-provenance.json` records all 18 hashes. The installed runtime provides only Duo. A separate supported runtime or physical phone is still needed for Apple's required standard-iPhone screenshot family; Duo captures do not replace it.
-
-The final landscape build was installed successfully on “iphone de may.” Automatic launch was denied because the phone was locked; unlock and open the app manually. No successful launch or physical QA of this build is claimed. Physical BLE thresholds, saved tare behavior, name/unit writes, ounce calibration, VoiceOver, keyboard, and physical landscape behavior remain unverified.
+[MIT](LICENSE)
