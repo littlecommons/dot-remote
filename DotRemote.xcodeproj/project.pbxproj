@@ -11,6 +11,12 @@
 			"path" = "DotRemoteApp.swift";
 			"sourceTree" = "<group>";
 		};
+		"31EC9606016F82C2B69EA2B7" = {
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"path" = "LittleCommonsIntro.swift";
+			"sourceTree" = "<group>";
+		};
 		"3C4D5BF81259353996C99C21" = {
 			"isa" = "PBXFileReference";
 			"lastKnownFileType" = "sourcecode.swift";
@@ -99,6 +105,7 @@
 			"isa" = "PBXGroup";
 			"children" = (
 				"4A5CC12CF66C48697E917381",
+				"31EC9606016F82C2B69EA2B7",
 				"3C4D5BF81259353996C99C21",
 				"65D641168B42B516ACB7A1A5",
 				"189769FA8907B311EFDB1651",
@@ -587,6 +594,10 @@
 			"isa" = "PBXBuildFile";
 			"fileRef" = "4A5CC12CF66C48697E917381";
 		};
+		"2A30EE82652BAA377D18547E" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "31EC9606016F82C2B69EA2B7";
+		};
 		"93197BF017AD86BFC59621BB" = {
 			"isa" = "PBXBuildFile";
 			"fileRef" = "3C4D5BF81259353996C99C21";
@@ -664,6 +675,7 @@
 			"isa" = "PBXSourcesBuildPhase";
 			"files" = (
 				"A02B6F0D3E820A5695AF51C2",
+				"2A30EE82652BAA377D18547E",
 				"93197BF017AD86BFC59621BB",
 				"E655D65B913DC905E80FDED5",
 				"DF428F3529C14BC3C279BCD9",
@@ -786,7 +798,6 @@
 				"INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription" = "connect to your scale to show live weight, flow and shot time, and send tare and timer controls.";
 				"INFOPLIST_KEY_NSSupportsLiveActivities" = "YES";
 				"INFOPLIST_FILE" = "Dot/Info.plist";
-				"INFOPLIST_KEY_UILaunchScreen_Generation" = "YES";
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents" = "YES";
 				"INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone" = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				"INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad" = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
@@ -818,7 +829,6 @@
 				"INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription" = "connect to your scale to show live weight, flow and shot time, and send tare and timer controls.";
 				"INFOPLIST_KEY_NSSupportsLiveActivities" = "YES";
 				"INFOPLIST_FILE" = "Dot/Info.plist";
-				"INFOPLIST_KEY_UILaunchScreen_Generation" = "YES";
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents" = "YES";
 				"INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone" = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				"INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad" = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";

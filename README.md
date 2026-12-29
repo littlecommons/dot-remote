@@ -150,7 +150,7 @@ xcodebuild -project DotRemote.xcodeproj -scheme DotRemote \
 open -n work/mac-preview/Build/Products/Debug/DotRemote.app --args --preview --ratio
 ```
 
-Debug-only `--preview` uses simulated data, visibly labeled in the screen, and does not initialize Bluetooth. `--ratio` seeds an 18 g / 1:2 recipe; `--shot` draws a brew so far; `--low` stops short of the target; `--running` keeps pouring; `--graph` opens the graph and `--read` picks a moment in it; `--large-text` selects accessibility-sized text. The app follows system appearance. Debug-only simulated previews accept `--light` or `--dark`; production has no appearance override. Release builds cannot enter preview through those flags. A Mac preview is not an iPhone screenshot or proof of iPhone BLE operation.
+Debug-only `--preview` uses simulated data, visibly labeled in the screen, and does not initialize Bluetooth. `--ratio` seeds an 18 g / 1:2 recipe; `--shot` draws a brew so far; `--low` stops short of the target; `--running` keeps pouring; `--graph` opens the graph and `--read` picks a moment in it; `--large-text` selects accessibility-sized text; `-skip-intro` skips the opening screen, for screenshots and tests. The app follows system appearance. Debug-only simulated previews accept `--light` or `--dark`; production has no appearance override. Release builds cannot enter preview through those flags. A Mac preview is not an iPhone screenshot or proof of iPhone BLE operation.
 
 ## Size and privacy
 
@@ -165,5 +165,7 @@ The graph and ring on a live brew, and every scale other than the DOT, have not 
 ## License
 
 [MIT](LICENSE)
+
+The license does not cover the little commons name and bird (drawn in `Dot/LittleCommonsIntro.swift`), or the logos of the other little commons apps (`Dot/Assets.xcassets/Logo-*`).
 
 The scale protocols belong to their makers and are used under the terms listed under [Scales](#scales). The files in `ScaleCore/Tests/ScaleCoreTests/Fixtures/acaia` are Acaia's test vectors, unchanged, under the [Apache License 2.0](https://github.com/acaia/AcaiaSDK/blob/main/LICENSE).

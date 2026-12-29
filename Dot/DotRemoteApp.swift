@@ -1,12 +1,15 @@
 import SwiftUI
 #if os(iOS)
 import UIKit
+import WidgetKit
 #endif
 
 @main
 struct DotRemoteApp: App {
     @State private var scale: ScaleController
     @Environment(\.scenePhase) private var scenePhase
+    /// Off when the app is opened from the Live Activity, to see the brew.
+    @State private var showsIntro = true
     #if os(iOS)
     private let activity: BrewActivity
     @State private var handoff: ScaleHandoff
@@ -36,6 +39,10 @@ struct DotRemoteApp: App {
     var body: some Scene {
         WindowGroup {
             screen
+                .littleCommonsIntro(isEnabled: showsIntro)
+                #if os(iOS)
+                .onContinueUserActivity(NSUserActivityTypeLiveActivity) { _ in showsIntro = false }
+                #endif
                 .preferredColorScheme(previewAppearance)
                 .tint(CalmTheme.accent)
                 .task {

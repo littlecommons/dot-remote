@@ -35,7 +35,7 @@ KINDS = {".swift": "sourcecode.swift", ".xcassets": "folder.assetcatalog", ".xcp
 
 # Files by folder. Each target below picks the ones it compiles.
 FOLDERS = {
-    "Dot": ["DotRemoteApp.swift", "ContentView.swift", "Theme.swift", "TargetRing.swift", "BrewGraph.swift", "RecipeView.swift", "ScreenLayout.swift", "SettingsView.swift", "SavedWeightsView.swift", "ConnectionView.swift", "ScaleController.swift", "BrewActivity.swift", "Assets.xcassets", "PrivacyInfo.xcprivacy", "Info.plist"],
+    "Dot": ["DotRemoteApp.swift", "LittleCommonsIntro.swift", "ContentView.swift", "Theme.swift", "TargetRing.swift", "BrewGraph.swift", "RecipeView.swift", "ScreenLayout.swift", "SettingsView.swift", "SavedWeightsView.swift", "ConnectionView.swift", "ScaleController.swift", "BrewActivity.swift", "Assets.xcassets", "PrivacyInfo.xcprivacy", "Info.plist"],
     "DotWatch": ["DotWatchApp.swift", "WatchBrewScreen.swift", "WatchDoseScreen.swift", "WatchScaleScreen.swift", "Assets.xcassets"],
     "DotActivity": ["DotActivity.swift", "Info.plist"],
     "Shared": ["CalmPalette.swift", "BrewActivityAttributes.swift", "ScaleHandoff.swift", "SavedRecipe.swift"],
@@ -159,7 +159,6 @@ app_target = target(
      "INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription": BLUETOOTH_USE,
      "INFOPLIST_KEY_NSSupportsLiveActivities": "YES",
      "INFOPLIST_FILE": "Dot/Info.plist",
-     "INFOPLIST_KEY_UILaunchScreen_Generation": "YES",
      "INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents": "YES",
      "INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone": "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight",
      "INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad": "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight",
