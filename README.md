@@ -1,4 +1,4 @@
-# Dot Remote for iPhone
+# Dot Remote for iPhone and iPad
 
 A native SwiftUI/CoreBluetooth app for Bluetooth coffee scales, made first for the Timemore DOT (TES017). The main screen has two views, **numbers** and **graph**, and shows weight, ratio, flow, shot time, scale battery and connection state. Controls include tare, manual timer start/pause/reset, optional automatic scale timing, saved vessel weights, a dose and target ratio, and settings. Colors follow the device's light or dark appearance. There are no third-party dependencies, accounts, cloud services, analytics, bundled fonts, or stored brew history.
 
@@ -17,7 +17,7 @@ Timemore scales confirm each command, and the app waits for that. Bookoo and aca
 
 To add a scale, conform to `StreamingScale` in ScaleCore and add it to `ScaleBrand`.
 
-## Open and run on your iPhone
+## Open and run on your iPhone or iPad
 
 1. Open **DotRemote.xcodeproj** in Xcode.
 2. In **Signing & Capabilities**, select your own team and a bundle identifier you own. The checked-in values belong to the published app.
@@ -65,7 +65,14 @@ Flow in the graph is measured from the weight over the last second, because the 
 
 In portrait, tare takes half the control row; play/pause and reset take a quarter each. While no scale is connected the row is a single **connect** button. The auto picker sits below, or to the right in landscape.
 
-In landscape the ring moves to the left around the ratio and the weight takes the middle. On short screens the ring shrinks and the other numbers keep their size. Accessibility text sizes put everything in one scroll view, controls included.
+The layout follows the window's size and, on iPhone Duo, the fold. It never asks which device it is on, so it also holds in Split View and resized iPad windows (`Dot/ScreenLayout.swift`).
+
+- **Tall windows** use one column. The ring and numbers grow with the space.
+- **Wide windows** (iPad on its side, an open iPhone Duo) use two columns: the ring beside the ratio, flow and time, or the numbers beside the graph.
+- **iPhone Duo half open like a laptop** has the readings above the fold and large buttons below it.
+- **iPhone Duo half open like a book** keeps the fold clear, with one column on each side. The fold's position comes from SwiftUI's reserved regions, on iOS 27.1 or later.
+
+On a phone in landscape the ring moves to the left around the ratio and the weight takes the middle. On short screens the ring shrinks and the other numbers keep their size. Accessibility text sizes put everything in one scroll view, controls included.
 
 DEBUG simulated preview requests a real orientation with `--landscape` / `--landscape-right`, otherwise portrait.
 

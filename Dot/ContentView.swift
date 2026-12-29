@@ -86,12 +86,12 @@ struct ContentView: View {
     var body: some View {
         NavigationStack {
             GeometryReader { screen in
-                let landscape = screen.size.width > screen.size.height && !typeSize.isAccessibilitySize
+                let layout = ScreenLayout(screen, isAccessibilitySize: typeSize.isAccessibilitySize)
                 if typeSize.isAccessibilitySize {
                     ScrollView {
                         VStack(spacing: 0) {
-                            readings(landscape: false)
-                            ControlPanel(scale: scale, landscape: false) { showingConnection = true }
+                            readings(layout)
+                            ControlPanel(scale: scale, layout: layout) { showingConnection = true }
                         }
                         .frame(minHeight: screen.size.height)
                     }
@@ -99,8 +99,10 @@ struct ContentView: View {
                     .scrollIndicators(.hidden)
                 } else {
                     VStack(spacing: 0) {
-                        readings(landscape: landscape)
-                        ControlPanel(scale: scale, landscape: landscape) { showingConnection = true }
+                        readings(layout)
+                            .frame(height: layout.foldDown?.lowerBound)
+                        if let fold = layout.foldDown { Color.clear.frame(height: fold.upperBound - fold.lowerBound) }
+                        ControlPanel(scale: scale, layout: layout) { showingConnection = true }
                     }
                 }
             }
@@ -146,14 +148,14 @@ struct ContentView: View {
         }
     }
 
-    private func readings(landscape: Bool) -> some View {
+    private func readings(_ layout: ScreenLayout) -> some View {
         VStack(spacing: 0) {
             StatusRow(status: scale.status, isFresh: scale.isFresh, battery: scale.isConnected ? scale.snapshot.batteryPercent : nil)
                 .padding(.horizontal, 24).padding(.top, 4)
             switch page {
-            case .numbers: NumbersPage(numbers: numbers, landscape: landscape) { showingRecipe = true }
+            case .numbers: NumbersPage(numbers: numbers, layout: layout) { showingRecipe = true }
             case .graph:
-                GraphPage(numbers: numbers, samples: scale.recording.samples, landscape: landscape,
+                GraphPage(numbers: numbers, samples: scale.recording.samples, layout: layout,
                           selectedTime: $selectedTime) { showingRecipe = true }
             }
             if let guidance {
@@ -164,6 +166,7 @@ struct ContentView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity)
                     .padding(.horizontal, 24).padding(.bottom, 12)
+                    .padding(.leading, layout.foldAcross?.upperBound ?? 0)
                     .accessibilityIdentifier("guidance")
             }
         }
@@ -241,12 +244,24 @@ private struct DotLabelStyle: LabelStyle {
 
 private struct NumbersPage: View {
     let numbers: BrewNumbers
-    let landscape: Bool
+    let layout: ScreenLayout
     let editDose: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        if landscape {
+        if layout.style == .wide {
+            Columns(layout: layout, share: 0.54) {
+                RingReadout(numbers: numbers, showsGoal: true)
+                    .frame(maxWidth: 600, maxHeight: 600)
+                    .padding(.horizontal, 24).padding(.vertical, 12)
+            } trailing: {
+                VStack(spacing: 20 * layout.zoom) {
+                    RatioButton(ratio: numbers.ratio, size: 60 * layout.zoom, action: editDose)
+                    flowAndTime(size: 60 * layout.zoom)
+                }
+                .padding(.horizontal, 24)
+            }
+        } else if layout.style == .short {
             HStack(spacing: 20) {
                 TargetRing(progress: numbers.progress)
                     .overlay { RatioButton(ratio: numbers.ratio, size: 30, action: editDose).padding(24) }
@@ -265,20 +280,22 @@ private struct NumbersPage: View {
                 RingReadout(numbers: numbers, showsGoal: false)
                 Text(numbers.goal).font(.title2).foregroundStyle(CalmTheme.fieldSecondary).accessibilityHidden(true)
                 RatioButton(ratio: numbers.ratio, size: 40, action: editDose)
-                flowAndTime
+                flowAndTime(size: 46)
             }
+            .frame(maxWidth: 560)
             .padding(24)
         } else {
             VStack(spacing: 0) {
                 RingReadout(numbers: numbers, showsGoal: true)
-                    .frame(maxWidth: 321, maxHeight: 321)
+                    .frame(maxWidth: 321 * layout.zoom, maxHeight: 321 * layout.zoom)
                     .padding(.vertical, 12)
                     .frame(maxHeight: .infinity)
                 // The ring gives way on a short screen. The numbers do not.
                 Group {
-                    RatioButton(ratio: numbers.ratio, size: 40, action: editDose)
-                    HStack(alignment: .top, spacing: 16) { flowAndTime }
-                        .padding(.top, 8).padding(.bottom, 16)
+                    RatioButton(ratio: numbers.ratio, size: 40 * layout.zoom, action: editDose)
+                    HStack(alignment: .top, spacing: 16) { flowAndTime(size: 46 * layout.zoom) }
+                        .frame(maxWidth: 380 * layout.zoom)
+                        .padding(.top, 8 * layout.zoom).padding(.bottom, 16 * layout.zoom)
                 }
                 .layoutPriority(1)
             }
@@ -286,9 +303,9 @@ private struct NumbersPage: View {
         }
     }
 
-    @ViewBuilder private var flowAndTime: some View {
-        Readout(label: numbers.isOunces ? "flow, oz/s" : "flow, g/s", spoken: "flow rate", value: numbers.flow, size: 46)
-        Readout(label: "shot time", spoken: "shot time", value: numbers.elapsed, size: 46)
+    @ViewBuilder private func flowAndTime(size: Double) -> some View {
+        Readout(label: numbers.isOunces ? "flow, oz/s" : "flow, g/s", spoken: "flow rate", value: numbers.flow, size: size)
+        Readout(label: "shot time", spoken: "shot time", value: numbers.elapsed, size: size)
     }
 }
 
@@ -385,7 +402,7 @@ private struct Readout: View {
     var body: some View {
         VStack(spacing: 0) {
             Text(value).font(.numeral(size)).lineLimit(1).minimumScaleFactor(0.5)
-            Text(label).font(.body).foregroundStyle(CalmTheme.fieldSecondary)
+            Text(label).font(size > 64 ? .title3 : .body).foregroundStyle(CalmTheme.fieldSecondary)
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
@@ -399,13 +416,25 @@ private struct Readout: View {
 private struct GraphPage: View {
     let numbers: BrewNumbers
     let samples: [BrewSample]
-    let landscape: Bool
+    let layout: ScreenLayout
     @Binding var selectedTime: TimeInterval?
     let editDose: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        if landscape {
+        if layout.style == .wide {
+            Columns(layout: layout, share: 0.36) {
+                VStack(alignment: .leading, spacing: 12 * layout.zoom) {
+                    WeightReadout(numbers: numbers, size: 120 * layout.zoom, goalFont: .title3, goal: numbers.unit, alignment: .leading)
+                    time(size: 52 * layout.zoom)
+                    RatioButton(ratio: numbers.ratio, size: 44 * layout.zoom, action: editDose)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 24)
+            } trailing: {
+                graph.padding(.vertical, 12)
+            }
+        } else if layout.style == .short {
             HStack(spacing: 8) {
                 VStack(alignment: .leading, spacing: 0) {
                     WeightReadout(numbers: numbers, size: 88, goalFont: .body, goal: numbers.unit, alignment: .leading)
@@ -430,12 +459,12 @@ private struct GraphPage: View {
         } else {
             VStack(spacing: 16) {
                 HStack(alignment: .top) {
-                    WeightReadout(numbers: numbers, size: 96, goalFont: .body, goal: numbers.unit, alignment: .leading)
-                        .frame(maxWidth: 230, alignment: .leading)
+                    WeightReadout(numbers: numbers, size: 96 * layout.zoom, goalFont: .body, goal: numbers.unit, alignment: .leading)
+                        .frame(maxWidth: 230 * layout.zoom, alignment: .leading)
                     Spacer(minLength: 8)
                     VStack(alignment: .trailing, spacing: 0) {
-                        time(size: 42)
-                        RatioButton(ratio: numbers.ratio, size: 30, action: editDose)
+                        time(size: 42 * layout.zoom)
+                        RatioButton(ratio: numbers.ratio, size: 30 * layout.zoom, action: editDose)
                     }
                 }
                 .padding(.horizontal, 24)
@@ -460,22 +489,28 @@ private struct GraphPage: View {
 
 private struct ControlPanel: View {
     let scale: ScaleController
-    let landscape: Bool
+    let layout: ScreenLayout
     let connect: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
 
+    /// Below a fold the controls have half the screen to themselves.
+    private var fillsHalf: Bool { layout.foldDown != nil }
+
     var body: some View {
-        (landscape ? AnyLayout(HStackLayout(spacing: 24)) : AnyLayout(VStackLayout(spacing: 8))) {
+        (layout.style == .short ? AnyLayout(HStackLayout(spacing: 24)) : AnyLayout(VStackLayout(spacing: 8))) {
             if scale.isConnected {
                 buttons
-                if scale.autoEnabled { AutoPicker(scale: scale).frame(maxWidth: landscape ? 220 : .infinity) }
+                if scale.autoEnabled { AutoPicker(scale: scale).frame(maxWidth: layout.style == .short ? 220 : .infinity) }
             } else {
                 Button("connect", action: connect)
-                    .buttonStyle(CalmButtonStyle(prominent: true))
+                    .buttonStyle(CalmButtonStyle(prominent: true, height: buttonHeight))
+                    .padding(.leading, layout.foldAcross.map { $0.upperBound } ?? 0)
                     .accessibilityIdentifier("connectButton")
             }
         }
+        .frame(maxWidth: layout.style == .short || layout.foldAcross != nil ? .infinity : 720)
         .padding(.horizontal, 24).padding(.top, 12).padding(.bottom, 8)
+        .frame(maxWidth: .infinity, maxHeight: fillsHalf ? .infinity : nil)
         // In landscape the panel also has to reach the left and right edges.
         .background(CalmTheme.canvas.ignoresSafeArea(edges: [.bottom, .horizontal]))
     }
@@ -488,15 +523,21 @@ private struct ControlPanel: View {
             }
         } else {
             HStack(spacing: 12) {
-                tare.frame(maxWidth: .infinity)
+                // Tare sits before a fold and the timer after it. The fold is
+                // not always in the middle, as toolbars can take one side.
+                tare.frame(width: layout.foldAcross.map { max($0.lowerBound - 48, 0) })
+                    .frame(maxWidth: layout.foldAcross == nil ? .infinity : nil)
+                if let fold = layout.foldAcross { Color.clear.frame(width: fold.upperBound - fold.lowerBound + 24, height: 1) }
                 HStack(spacing: 12) { timer; reset }.frame(maxWidth: .infinity)
             }
         }
     }
 
+    private var buttonHeight: Double { fillsHalf ? 112 : (layout.style == .short ? 56 : 56 * min(max(layout.zoom, 1), 1.3)) }
+
     private var tare: some View {
         Button("tare") { scale.perform(.tare) }
-            .buttonStyle(CalmButtonStyle()).disabled(!scale.canControl)
+            .buttonStyle(CalmButtonStyle(height: buttonHeight)).disabled(!scale.canControl)
             .accessibilityHint("sets the scale's current weight to zero")
             .accessibilityIdentifier("tareButton")
     }
@@ -506,7 +547,7 @@ private struct ControlPanel: View {
         return Button { scale.perform(running ? .pause : .start) } label: {
             Image(systemName: running ? "pause.fill" : "play.fill")
         }
-        .buttonStyle(CalmButtonStyle(prominent: true))
+        .buttonStyle(CalmButtonStyle(prominent: true, height: buttonHeight))
         .disabled(running ? !scale.canControlTimer : !scale.canStartTimer)
         .accessibilityLabel(running ? "pause timer" : "start timer")
         .accessibilityIdentifier("timerButton")
@@ -514,7 +555,7 @@ private struct ControlPanel: View {
 
     private var reset: some View {
         Button { scale.perform(.reset) } label: { Image(systemName: "arrow.counterclockwise") }
-            .buttonStyle(CalmButtonStyle()).disabled(!scale.canControlTimer)
+            .buttonStyle(CalmButtonStyle(height: buttonHeight)).disabled(!scale.canControlTimer)
             .accessibilityLabel("reset timer")
             .accessibilityIdentifier("resetTimerButton")
     }

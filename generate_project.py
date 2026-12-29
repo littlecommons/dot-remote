@@ -35,7 +35,7 @@ KINDS = {".swift": "sourcecode.swift", ".xcassets": "folder.assetcatalog", ".xcp
 
 # Files by folder. Each target below picks the ones it compiles.
 FOLDERS = {
-    "Dot": ["DotRemoteApp.swift", "ContentView.swift", "Theme.swift", "TargetRing.swift", "BrewGraph.swift", "RecipeView.swift", "SettingsView.swift", "SavedWeightsView.swift", "ConnectionView.swift", "ScaleController.swift", "BrewActivity.swift", "Assets.xcassets", "PrivacyInfo.xcprivacy", "Info.plist"],
+    "Dot": ["DotRemoteApp.swift", "ContentView.swift", "Theme.swift", "TargetRing.swift", "BrewGraph.swift", "RecipeView.swift", "ScreenLayout.swift", "SettingsView.swift", "SavedWeightsView.swift", "ConnectionView.swift", "ScaleController.swift", "BrewActivity.swift", "Assets.xcassets", "PrivacyInfo.xcprivacy", "Info.plist"],
     "DotWatch": ["DotWatchApp.swift", "WatchBrewScreen.swift", "WatchDoseScreen.swift", "WatchScaleScreen.swift", "Assets.xcassets"],
     "DotActivity": ["DotActivity.swift", "Info.plist"],
     "Shared": ["CalmPalette.swift", "BrewActivityAttributes.swift", "ScaleHandoff.swift", "SavedRecipe.swift"],
@@ -133,7 +133,7 @@ activity_target = target(
     [("DotActivity", "DotActivity.swift"), ("Shared", "CalmPalette.swift"), ("Shared", "BrewActivityAttributes.swift")],
     {**common(BUNDLE_ID + ".activity"), "INFOPLIST_FILE": "DotActivity/Info.plist", "SKIP_INSTALL": "YES",
      "SDKROOT": "iphoneos", "SUPPORTED_PLATFORMS": "iphoneos iphonesimulator", "IPHONEOS_DEPLOYMENT_TARGET": "17.0",
-     "TARGETED_DEVICE_FAMILY": "1", "APPLICATION_EXTENSION_API_ONLY": "YES",
+     "TARGETED_DEVICE_FAMILY": "1,2", "APPLICATION_EXTENSION_API_ONLY": "YES",
      "LD_RUNPATH_SEARCH_PATHS": ["$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks"]},
     uses_core=False)
 watch_target = target(
@@ -155,13 +155,14 @@ app_target = target(
     [("Dot", f) for f in FOLDERS["Dot"] if f != "Info.plist"] + [("Shared", "BrewActivityAttributes.swift"), ("Shared", "ScaleHandoff.swift"), ("Shared", "SavedRecipe.swift")],
     {**common(BUNDLE_ID),
      "SDKROOT": "iphoneos", "SUPPORTED_PLATFORMS": "iphoneos iphonesimulator macosx",
-     "IPHONEOS_DEPLOYMENT_TARGET": "17.0", "MACOSX_DEPLOYMENT_TARGET": "14.0", "TARGETED_DEVICE_FAMILY": "1",
+     "IPHONEOS_DEPLOYMENT_TARGET": "17.0", "MACOSX_DEPLOYMENT_TARGET": "14.0", "TARGETED_DEVICE_FAMILY": "1,2",
      "INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription": BLUETOOTH_USE,
      "INFOPLIST_KEY_NSSupportsLiveActivities": "YES",
      "INFOPLIST_FILE": "Dot/Info.plist",
      "INFOPLIST_KEY_UILaunchScreen_Generation": "YES",
      "INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents": "YES",
      "INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone": "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight",
+     "INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad": "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight",
      "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon", "ASSETCATALOG_COMPILER_APPICON_NAME[sdk=macosx*]": "",
      "LD_RUNPATH_SEARCH_PATHS": ["$(inherited)", "@executable_path/Frameworks"]},
     uses_core=True,

@@ -132,7 +132,7 @@ private struct GraphLayout {
         self.size = size
         let isShort = size.height < 260
         let axis = largeText ? 44.0 : (isShort ? 22 : 26), caption = largeText ? 64.0 : (isShort ? 26 : 40)
-        let flowHeight = min(84, max(size.height * 0.17, 28))
+        let flowHeight = min(max(84, size.height * 0.14), max(size.height * 0.17, 28))
         flowPanel = CGRect(x: 0, y: size.height - axis - flowHeight, width: size.width, height: flowHeight)
         weightPanel = CGRect(x: 0, y: 0, width: size.width, height: max(flowPanel.minY - caption, 1))
 

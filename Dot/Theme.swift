@@ -22,13 +22,14 @@ extension Font {
 struct CalmButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
     var prominent = false
+    var height = 56.0
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.title3.weight(.medium))
+            .font((height > 80 ? Font.title : .title3).weight(.medium))
             .lineLimit(1).minimumScaleFactor(0.7)
             .padding(.horizontal, 12).padding(.vertical, 8)
-            .frame(maxWidth: .infinity, minHeight: 56)
+            .frame(maxWidth: .infinity, minHeight: height)
             .foregroundStyle(prominent ? CalmTheme.onAccent : CalmTheme.ink)
             .background(prominent ? CalmTheme.accent : CalmTheme.field, in: Capsule())
             .contentShape(Capsule())
