@@ -19,6 +19,9 @@
 //
 
 import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#endif
 
 extension View {
     func littleCommonsIntro(isEnabled: Bool? = true, onFinish: @escaping () -> Void = {}) -> some View {
@@ -150,6 +153,8 @@ private struct LittleCommonsIntro: ViewModifier {
     /// This window is the one that plays it; other windows go straight to the app.
     @State private var claimed = false
     @State private var clock = LittleCommonsClock()
+    /// The app is in front but this window was never told, so go by the app instead.
+    @State private var untold = false
 
     private var paper: Color {
         scheme == .dark ? Color(red: 28 / 255, green: 25 / 255, blue: 23 / 255)
@@ -157,11 +162,11 @@ private struct LittleCommonsIntro: ViewModifier {
     }
 
     private var inFront: Bool {
-        #if os(macOS)
-        // A window can be in full view behind another app's.
-        phase != .background
+        #if canImport(UIKit)
+        phase == .active || untold
         #else
-        phase == .active
+        // On the Mac a window can be in full view behind another app's.
+        true
         #endif
     }
 
@@ -202,7 +207,7 @@ private struct LittleCommonsIntro: ViewModifier {
             Self.played = true
             return stop()
         }
-        guard inFront else { return }
+        guard inFront else { return await waitToBeTold() }
         if !claimed {
             guard !Self.played else { return stop() }
             Self.played = true
@@ -212,6 +217,18 @@ private struct LittleCommonsIntro: ViewModifier {
             try? await Task.sleep(nanoseconds: 1_000_000_000)
             if !Task.isCancelled { finish() }
         }
+    }
+
+    /// Without this, a window that never hears it is in front would stay covered.
+    private func waitToBeTold() async {
+        #if canImport(UIKit)
+        var seconds = 0
+        while !Task.isCancelled && seconds < 2 {
+            try? await Task.sleep(nanoseconds: 1_000_000_000)
+            seconds = UIApplication.shared.applicationState == .active ? seconds + 1 : 0
+        }
+        if !Task.isCancelled { untold = true }
+        #endif
     }
 
     private func stop() {
