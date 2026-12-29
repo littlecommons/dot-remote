@@ -25,7 +25,7 @@ struct WatchScaleScreen: View {
                 Section {
                     HStack {
                         if isBusyConnecting || [.searching, .reconnecting].contains(scale.phase) {
-                            ProgressView().fixedSize()
+                            ProgressView().tint(CalmPalette.accent).fixedSize()
                         }
                         Text(scale.status)
                     }

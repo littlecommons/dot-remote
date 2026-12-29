@@ -19,7 +19,8 @@ struct DotWatchApp: App {
     var body: some Scene {
         WindowGroup {
             WatchBrewScreen(scale: scale, handoff: handoff)
-                .tint(CalmPalette.accent)
+                // Fills the round buttons in the corners, so it has to be dark.
+                .tint(CalmPalette.surface)
                 .fontDesign(.serif)
                 #if DEBUG
                 .task {

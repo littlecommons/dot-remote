@@ -23,6 +23,7 @@ struct WatchBrewScreen: View {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("scale", systemImage: "antenna.radiowaves.left.and.right") { showingScale = true }
                         .labelStyle(.iconOnly)
+                        .foregroundStyle(CalmPalette.ink)
                         .accessibilityIdentifier("connectionButton")
                 }
             }
