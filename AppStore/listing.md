@@ -11,7 +11,7 @@ into App Store Connect as is. Character counts were checked by script.
 | Subtitle | 30 | 26 |
 | Promotional text | 170 | 151 |
 | Keywords | 100 | 98 |
-| Description | 4000 | 1621 |
+| Description | 4000 | 1704 |
 | What's New | 4000 | 120 |
 
 **Name**
@@ -69,7 +69,7 @@ No account, no ads, no analytics and no cloud. Your readings stay on your iPhone
 
 GOOD TO KNOW
 • Requires a Timemore Black Mirror DOT scale (model TES017).
-• Works while the app is open; it disconnects in the background.
+• Stays connected in the background while its Live Activity shows on your Lock Screen, and disconnects after 5 minutes without use. You can turn this off in Settings.
 • Close other scale apps before connecting.
 • Auto timing controls the scale's timer, not your coffee machine.
 
@@ -141,7 +141,7 @@ Answer **"None of the algorithms mentioned above"** / no non-exempt encryption.
 - **Notes** (paste):
 
 ```text
-Dot Remote is an independent companion for the Timemore DOT (TES017) Bluetooth coffee scale. No account is required. Live readings and controls require the scale: turn it on, close other scale apps, tap the connect button and choose the scale. The app works only in the foreground and disconnects in the background. Auto timing controls the scale's own timer, never a coffee machine. A short video of the app working with the scale is attached.
+Dot Remote is an independent companion for the Timemore DOT (TES017) Bluetooth coffee scale. No account is required. Live readings and controls require the scale: turn it on, close other scale apps, tap the connect button and choose the scale. In the background the app stays connected only while its Live Activity is showing (this can be turned off in the app's settings) and releases the scale after 5 minutes without use, or 30 minutes while the timer runs. It never scans or reconnects from the background. Auto timing controls the scale's own timer, never a coffee machine. A short video of the app working with the scale is attached.
 ```
 
 - **Attachment:** Apple usually asks for a demo video when hardware is needed.
