@@ -2,9 +2,12 @@
 //  LittleCommonsIntro.swift
 //  The little commons opening, the same in every app: the bird is drawn in one
 //  line, then opens out into the name, then the app appears. About two seconds,
-//  once per launch. Tap to skip.
+//  once per launch. Tap to skip. It moves on only with frames that are shown, so
+//  a slow launch makes it longer but never skips part of the drawing, and it waits
+//  until the app is in front, so it doesn't play unseen when the system starts the
+//  app in the background.
 //
-//  Use it on the root view:  RootView().littleCommonsIntro()
+//  Use it on the root view, inside a WindowGroup:  RootView().littleCommonsIntro()
 //  The app keeps loading underneath. Pass `isEnabled: false` when the app was
 //  opened for something in particular (a notification, a widget, a link): the
 //  intro then doesn't play in that launch. If that takes a moment to find out,
@@ -103,23 +106,63 @@ nonisolated private struct LittleCommonsReveal: Layout {
     }
 }
 
+/// Counts only time that was shown: a frame that took long counts as a short one.
+@MainActor private final class LittleCommonsClock {
+    private var last: Date?
+    private var elapsed: Double = 0
+
+    func tick(_ date: Date) -> Double {
+        if let last { elapsed += min(max(date.timeIntervalSince(last), 0), 0.05) }
+        last = date
+        return elapsed
+    }
+}
+
+/// How far a movement is at `time`, from 0 to 1, on the curve (x1, 0) (x2, 1).
+nonisolated private func littleCommonsEase(_ time: Double, from start: Double, lasting duration: Double, _ x1: Double, _ x2: Double) -> CGFloat {
+    let x = (time - start) / duration
+    if x <= 0 { return 0 }
+    if x >= 1 { return 1 }
+    var low = 0.0, high = 1.0
+    for _ in 0..<20 {
+        let t = (low + high) / 2
+        let here = 3 * (1 - t) * (1 - t) * t * x1 + 3 * (1 - t) * t * t * x2 + t * t * t
+        if here < x { low = t } else { high = t }
+    }
+    return CGFloat(low * low * (3 - 2 * low))
+}
+
 private struct LittleCommonsIntro: ViewModifier {
+    private struct Moment: Equatable {
+        var isEnabled: Bool?
+        var inFront: Bool
+    }
+
     @MainActor private static var played = ProcessInfo.processInfo.arguments.contains("-skip-intro")
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.scenePhase) private var phase
     let isEnabled: Bool?
     let onFinish: () -> Void
     @State private var showing = !LittleCommonsIntro.played
     @State private var ended = false
     /// This window is the one that plays it; other windows go straight to the app.
     @State private var claimed = false
-    @State private var drawn: CGFloat = 0
-    @State private var open: CGFloat = 0
+    @State private var clock = LittleCommonsClock()
 
     private var paper: Color {
         scheme == .dark ? Color(red: 28 / 255, green: 25 / 255, blue: 23 / 255)
                         : Color(red: 247 / 255, green: 240 / 255, blue: 226 / 255)
+    }
+
+    private var inFront: Bool {
+        #if os(macOS)
+        // A window can be in full view behind another app's.
+        phase != .background
+        #else
+        phase == .active
+        #endif
     }
 
     func body(content: Content) -> some View {
@@ -127,7 +170,11 @@ private struct LittleCommonsIntro: ViewModifier {
             if showing && isEnabled != false {
                 ZStack {
                     paper.ignoresSafeArea()
-                    LittleCommonsMark(drawn: drawn, open: open)
+                    if claimed && isEnabled == true {
+                        TimelineView(.animation(minimumInterval: nil, paused: !inFront)) { frame in
+                            drawing(at: clock.tick(frame.date))
+                        }
+                    }
                 }
                 .contentShape(Rectangle())
                 .onTapGesture(perform: finish)
@@ -136,22 +183,32 @@ private struct LittleCommonsIntro: ViewModifier {
                 .transition(.opacity)
             }
         }
-        .task(id: isEnabled) { await run() }
+        .task(id: Moment(isEnabled: isEnabled, inFront: inFront)) { await run() }
+    }
+
+    /// The bird is whole before the name starts to open.
+    private func drawing(at time: Double) -> some View {
+        LittleCommonsMark(drawn: reduceMotion ? 1 : littleCommonsEase(time, from: 0, lasting: 0.9, 0.45, 0.2),
+                          open: reduceMotion ? 1 : littleCommonsEase(time, from: 0.9, lasting: 0.45, 0.3, 0.1))
+            .background {
+                if time >= (reduceMotion ? 0.9 : 1.85) { Color.clear.onAppear(perform: finish) }
+            }
     }
 
     private func run() async {
         guard showing else { return end() }
+        if isEnabled == false {
+            // Final for this launch, also when it is still in the background.
+            Self.played = true
+            return stop()
+        }
+        guard inFront else { return }
         if !claimed {
             guard !Self.played else { return stop() }
             Self.played = true
             claimed = true
         }
-        switch isEnabled {
-        case true?:
-            await play()
-        case false?:
-            stop()
-        case nil:
+        if isEnabled == nil {
             try? await Task.sleep(nanoseconds: 1_000_000_000)
             if !Task.isCancelled { finish() }
         }
@@ -160,22 +217,6 @@ private struct LittleCommonsIntro: ViewModifier {
     private func stop() {
         showing = false
         end()
-    }
-
-    private func play() async {
-        do {
-            if reduceMotion {
-                drawn = 1
-                open = 1
-                try await Task.sleep(nanoseconds: 900_000_000)
-            } else {
-                withAnimation(.timingCurve(0.45, 0, 0.2, 1, duration: 0.9)) { drawn = 1 }
-                try await Task.sleep(nanoseconds: 900_000_000)
-                withAnimation(.timingCurve(0.3, 0, 0.1, 1, duration: 0.45)) { open = 1 }
-                try await Task.sleep(nanoseconds: 950_000_000)
-            }
-        } catch { return }
-        finish()
     }
 
     private func finish() {
