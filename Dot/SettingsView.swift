@@ -82,9 +82,16 @@ struct SettingsView: View {
                 Section("also by little commons") {
                     ForEach(LittleCommonsApp.others) { app in
                         Link(destination: app.page) {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(app.name).foregroundStyle(CalmTheme.accent)
-                                Text(app.summary).font(.footnote).foregroundStyle(CalmTheme.secondary)
+                            HStack(spacing: 12) {
+                                Image(decorative: "Logo-\(app.name)")
+                                    .resizable()
+                                    .frame(width: 48, height: 48)
+                                    .clipShape(.rect(cornerRadius: 11))
+                                    .overlay { RoundedRectangle(cornerRadius: 11).strokeBorder(CalmTheme.rule) }
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(app.name).foregroundStyle(CalmTheme.accent)
+                                    Text(app.summary).font(.footnote).foregroundStyle(CalmTheme.secondary)
+                                }
                             }
                         }
                         .accessibilityLabel("\(app.name), \(app.summary)")
@@ -130,7 +137,8 @@ struct SettingsView: View {
 }
 
 /// The other little commons apps. Built in, so nothing is loaded from the
-/// internet. Each page carries its own App Store link.
+/// internet: each needs a "Logo-<name>" image in the asset catalog. Each page
+/// carries its own App Store link.
 private struct LittleCommonsApp: Identifiable {
     let name: String
     let summary: String
