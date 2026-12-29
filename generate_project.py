@@ -125,6 +125,8 @@ def common(bundle_id):
         "CODE_SIGN_STYLE": "Automatic", "DEVELOPMENT_TEAM": TEAM, "GENERATE_INFOPLIST_FILE": "YES",
         "MARKETING_VERSION": VERSION, "CURRENT_PROJECT_VERSION": BUILD,
         "INFOPLIST_KEY_CFBundleDisplayName": "dot remote",
+        # Export compliance: the app has no encryption of its own.
+        "INFOPLIST_KEY_ITSAppUsesNonExemptEncryption": "NO",
     }
 
 
