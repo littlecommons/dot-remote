@@ -22,10 +22,11 @@ struct DotRemoteApp: App {
         }
         _scale = State(initialValue: scale)
         #if os(iOS)
-        // The numbers and graph switch has no font setting in SwiftUI.
+        // The numbers and graph switch has no font setting in SwiftUI. Its bar
+        // has a fixed size, so past 17 points the words would be cut off.
         let small = UIFont.preferredFont(forTextStyle: .subheadline)
         if let serif = small.fontDescriptor.withDesign(.serif) {
-            UISegmentedControl.appearance().setTitleTextAttributes([.font: UIFont(descriptor: serif, size: 0)], for: .normal)
+            UISegmentedControl.appearance().setTitleTextAttributes([.font: UIFont(descriptor: serif, size: min(small.pointSize, 17))], for: .normal)
         }
         let activity = BrewActivity(scale: scale)
         scale.onUpdate = { activity.sync() }
