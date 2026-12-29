@@ -1,23 +1,38 @@
 # Dot Remote for iPhone
 
-A native SwiftUI/CoreBluetooth app for the Timemore DOT TES017. One screen shows weight, flow, shot time, scale battery, and connection state. Controls include tare, manual timer start/pause/reset, optional preparation-gated automatic scale timing, saved vessel weights, and native Settings for DOT name/units. Successful commands stay silent; failed or timed-out controls still show recovery messages. The main screen does not scroll at normal text sizes unless the measured viewport is below 200 points; accessibility sizes retain an overflow fallback. Ordinary controls remain pinned; accessibility sizes use one native scroll view for all readouts and controls. A sage-and-charcoal appearance follows the device light/dark setting and keeps the screen calm, with an optional brew-ratio readout. There are no third-party dependencies, accounts, cloud services, analytics, bundled fonts, or shot-history features.
+A native SwiftUI/CoreBluetooth app for Bluetooth coffee scales, made first for the Timemore DOT (TES017). The main screen has two views, **numbers** and **graph**, and shows weight, ratio, flow, shot time, scale battery and connection state. Controls include tare, manual timer start/pause/reset, optional automatic scale timing, saved vessel weights, a dose and target ratio, and settings. Colors follow the device's light or dark appearance. There are no third-party dependencies, accounts, cloud services, analytics, bundled fonts, or stored brew history.
 
-It uses Timemore's published protocol, checked against recordings from a real TES017 scale. It is an independent app, not affiliated with or endorsed by TIMEMORE.
+It uses the scale makers' published protocols. It is an independent app, not affiliated with or endorsed by TIMEMORE, BOOKOO or Acaia Corp.
+
+## Scales
+
+| Scale | Protocol | State |
+| --- | --- | --- |
+| Timemore Dot (TES017) | [TIMEMORE open scale protocol](https://github.com/TIMEMORE-COFFEE/open-scale-protocol), CC BY 4.0 | Checked against recordings from a real scale, firmware v1.0.4 |
+| Timemore Basic3 Link (TES016) | The same | Not tried with a real scale. Checksums are required. |
+| Bookoo Mini and Ultra | [BOOKOO OpenSource](https://github.com/BooKooCode/OpenSource), MIT | Not tried with a real scale. Timer buttons work only in the scale's timer modes. |
+| acaia (Lunar, Pearl, Pearl S, Pyxis, Cinco, Cosmo, Onyx, Umbra) | [Acaia Open Protocol](https://github.com/acaia/AcaiaSDK/tree/main/protocol), Acaia Corp., CC BY 4.0 | Not tried with a real scale. Decoding passes Acaia's own test vectors (Apache-2.0). Umbra has no timer. |
+
+Timemore scales confirm each command, and the app waits for that. Bookoo and acaia scales do not. For those the app sends a command once, then looks for its effect in the readings: a settled zero after a tare, and the timer changing within three seconds. Whether their timer runs is worked out from its value, except on Onyx, which reports it. They ignore start while the timer is paused, so the play button waits for a reset. Where a scale sends no flow (acaia), it is worked out from the weight over the last second. Name and unit can be changed from the app only on Timemore scales.
+
+To add a scale, conform to `StreamingScale` in ScaleCore and add it to `ScaleBrand`.
 
 ## Open and run on your iPhone
 
 1. Open **DotRemote.xcodeproj** in Xcode.
 2. In **Signing & Capabilities**, select your own team and a bundle identifier you own. The checked-in values belong to the published app.
 3. Select your iPhone as the run destination and Run. The deployment target is iOS 17.0; this source was built with Xcode 27.2 / Swift 6.4.
-4. Turn on the DOT. Disconnect the official Timemore app and any other scale app first.
-5. Tap **Connect**, allow Bluetooth access, and select your DOT. The app verifies model TES017 before subscribing or sending any protocol requests.
+4. Turn on the scale. Disconnect its own app and any other scale app first.
+5. Tap **Connect**, allow Bluetooth access, and select your scale. For Timemore scales the app verifies the model before subscribing or sending any protocol requests.
 6. Place a cup, pour, and check the live values. Tare and timer controls wait for protocol acknowledgements. The timer is the scale's timer, not a separate phone stopwatch.
 
 Only sign and run on the iPhone you intend to test.
 
 ## Brew ratio
 
-The only ratio UI on the main screen is **1 : —** (or the live ratio) directly under the weight. Tap anywhere in that area to open **Coffee dose**. Enter the dry coffee weight and tap **Use dose**. There are no separate modes, ratio captions, edit icons, or target controls.
+Tap the ratio, or **set dose**, to enter the dry coffee weight and a target ratio. The sheet shows the target: 18 g at 1 : 2.5 is 45 g in the cup.
+
+On **numbers**, a ring around the weight fills towards the target. Past the target, a second, narrower ring in the color of the empty track goes around on top, reaching a full lap at twice the target, and the line under the weight says how far over it is. The ring needs a tared cup, like the ratio.
 
 For automatic dose capture:
 
@@ -26,7 +41,7 @@ For automatic dose capture:
 3. The app fills the dose after at least 1.5 seconds and ten stable readings, within a 0.2 g range and low reported flow. Tap **Use dose**.
 4. Replace the dosing container with the intended brewing setup and tare for the next brew. The app tracks acknowledged tare/zero even before coffee dose is configured.
 
-Live ratio is beverage yield ÷ dry coffee dose. The published command table has no ratio command; calculation is local. Manual doses accept 0.1–1,000 g, captured doses 0.5–100 g. Dose state stays in memory for this app session. The current interface does not show or edit a target yield or target ratio.
+Live ratio is beverage yield ÷ dry coffee dose. The published command table has no ratio command; calculation is local. Manual doses accept 0.1–1,000 g, captured doses 0.5–100 g. Dose and ratio stay in memory for this app session.
 
 Dose edits preserve the current net-yield baseline; if needed they adopt a fresh nonnegative gram reading. Editing dose midshot never tares or writes timer state. Ordinary cup-removal, >2 g yield decline, unit-change, interrupted-read, or disconnect invalidation still applies. Auto completion retains peak yield for final ratio after removal while current gram data stays valid. Capture is unavailable while the timer runs. Thresholds are software choices; physical iPhone/DOT validation remains pending.
 
@@ -38,13 +53,21 @@ Zero the empty DOT before applying a saved weight, then place the vessel/setup. 
 
 The library persists, but the applied offset is transient and is not restored on launch. Clear saved tare removes it explicitly. Disconnect, background, unit change, successful hardware tare, or unknown tare outcome clears it. Pending hardware tare suppresses net readings; a confirmed tare failure preserves the preceding offset. Dose edits use net yield and never tare/reset the scale or interrupt a running timer.
 
+## Graph
+
+**graph** draws weight above and flow below on one time line, with the target as a dashed line. Drag across it to read a moment; the numbers above change to it until you let go. VoiceOver gets a summary and an audio graph of the weight.
+
+The curve follows the scale's timer. Without the timer it starts when the weight climbs gradually by half a gram, so placing a cup does not start it. It keeps drawing for ten seconds after a pause to catch the last drips. While the timer runs, lifting the dripper or cup leaves a gap and the curve continues when it returns. The finished curve stays until a tare, a timer reset or the next brew.
+
+Flow in the graph is measured from the weight over the last second, because the flow the DOT reports jumps between packets. Readings are held in memory only, at most 1,200 per brew, and are never saved or sent. The graph uses grams.
+
 ## Main controls
 
-At ordinary portrait text sizes, Tare takes roughly half the control row; the play/pause and reset SF Symbol buttons each take a quarter. Their spoken labels identify Start/Pause timer and Reset timer.
+In portrait, tare takes half the control row; play/pause and reset take a quarter each. While no scale is connected the row is a single **connect** button. The auto picker sits below, or to the right in landscape.
 
-Orientation is derived from the full navigation viewport, before the footer reduces the readout area. Ordinary landscape places weight/ratio on the left and flow/time on the right. Its single horizontal pinned footer contains the main controls and, when enabled, a divider plus a 220-point Auto picker region. Landscape weight is capped at 80 points, or 52 when readout height is below 250 points. Portrait keeps its existing readout and lower Auto row. Ordinary readout scrolling remains disabled except below 200 points of measured readout height.
+In landscape the ring moves to the left around the ratio and the weight takes the middle. On short screens the ring shrinks and the other numbers keep their size. Accessibility text sizes put everything in one scroll view, controls included.
 
-Accessibility Dynamic Type uses one native ScrollView containing all readouts and controls, with Tare above the timer/reset pair. It has no pinned footer competing for the short landscape viewport. Scrolling exposes the complete weight and the controls. Production follows device appearance and orientation; it does not force orientation. DEBUG simulated preview requests real UIWindowScene orientation with `--landscape` / `--landscape-right`, otherwise portrait. DEBUG `--weight-focus` uses ScrollViewReader to scroll to the weight rather than altering its layout.
+DEBUG simulated preview requests a real orientation with `--landscape` / `--landscape-right`, otherwise portrait.
 
 ## Connection and data behavior
 
@@ -104,7 +127,7 @@ xcodebuild -project DotRemote.xcodeproj -scheme DotRemote \
   -derivedDataPath work/ios-build CODE_SIGNING_ALLOWED=NO build
 ```
 
-The local ScaleCore package has Swift Testing coverage for real device captures, signed numbers, packet fragmentation/coalescing, CRCs, malformed lengths/ranges, allowed commands, acknowledgement correlation, gram conversion, overloads, stale data, dose stability/capture, tare prerequisites, ratio continuity, settings validation/write frames, unit display gating, automatic-brew modes/thresholds, correlated ACK/readback, and interruption/baseline invalidation. It does not import SwiftUI or CoreBluetooth.
+The local ScaleCore package has Swift Testing coverage for real device captures, signed numbers, packet fragmentation/coalescing, CRCs, malformed lengths/ranges, Bookoo packets, Acaia's official test vectors, the brew curve, target progress, allowed commands, acknowledgement correlation, gram conversion, overloads, stale data, dose stability/capture, tare prerequisites, ratio continuity, settings validation/write frames, unit display gating, automatic-brew modes/thresholds, correlated ACK/readback, and interruption/baseline invalidation. It does not import SwiftUI or CoreBluetooth.
 
 `generate_project.py` creates the checked-in Xcode project without XcodeGen, CocoaPods, or any other project generator dependency. Team, bundle identifier and version are constants in that script. Change them there, then run it again.
 
@@ -120,18 +143,20 @@ xcodebuild -project DotRemote.xcodeproj -scheme DotRemote \
 open -n work/mac-preview/Build/Products/Debug/DotRemote.app --args --preview --ratio
 ```
 
-Debug-only `--preview` uses simulated data, visibly labeled in the screen, and does not initialize Bluetooth. `--ratio` seeds an 18 g / 1:2 recipe; `--large-text` selects accessibility-sized text. The app follows system appearance. Debug-only simulated previews accept `--light` or `--dark`; production has no appearance override. Release builds cannot enter preview through those flags. A Mac preview is not an iPhone screenshot or proof of iPhone BLE operation.
+Debug-only `--preview` uses simulated data, visibly labeled in the screen, and does not initialize Bluetooth. `--ratio` seeds an 18 g / 1:2 recipe; `--shot` draws a brew so far; `--low` stops short of the target; `--running` keeps pouring; `--graph` opens the graph and `--read` picks a moment in it; `--large-text` selects accessibility-sized text. The app follows system appearance. Debug-only simulated previews accept `--light` or `--dark`; production has no appearance override. Release builds cannot enter preview through those flags. A Mac preview is not an iPhone screenshot or proof of iPhone BLE operation.
 
 ## Size and privacy
 
 The unsigned arm64 iPhone Release app bundle contained **1,109,486 bytes (1.109 MB)** of files with an earlier sage-theme/inline-ratio build. This is an engineering footprint measurement, not an App Store download/install estimate. Rebuilds and signing can change it. [Apple recommends an app-thinning size report or App Store Connect](https://developer.apple.com/documentation/xcode/reducing-your-app-s-size) for distribution measurements.
 
-The app stores selected peripheral identity, automatic-connection preference, app auto-enable/mode preferences, and named saved-weight JSON in its own UserDefaults. Dose and the applied vessel offset are in memory for this session; the offset is not restored on launch. It does not record shots or raw BLE sessions to disk, make network requests, or transmit measurements. Its privacy manifest declares UserDefaults access for app-owned preferences and monotonic-clock access for stale-reading checks and protocol timeouts. The Bluetooth background mode keeps an existing scale connection alive while the Live Activity is showing.
+The app stores selected peripheral identity, automatic-connection preference, app auto-enable/mode preferences, and named saved-weight JSON in its own UserDefaults. Dose and the applied vessel offset are in memory for this session; the offset is not restored on launch. The curve of the latest brew is in memory too. It does not record shots or raw BLE sessions to disk, make network requests, or transmit measurements. Its privacy manifest declares UserDefaults access for app-owned preferences and monotonic-clock access for stale-reading checks and protocol timeouts. The Bluetooth background mode keeps an existing scale connection alive while the Live Activity is showing.
 
 ## Not yet verified on a physical scale
 
-Name and unit writes, automatic timing thresholds, saved cup weights, ounce calibration, VoiceOver, keyboard use and landscape have only been checked in tests or with simulated readings. Ounce conversion is an engineering inference.
+The graph and ring on a live brew, and every scale other than the DOT, have not been tried with real hardware. Name and unit writes, automatic timing thresholds, saved cup weights, ounce calibration, VoiceOver, keyboard use and landscape have only been checked in tests or with simulated readings. Ounce conversion is an engineering inference.
 
 ## License
 
 [MIT](LICENSE)
+
+The scale protocols belong to their makers and are used under the terms listed under [Scales](#scales). The files in `ScaleCore/Tests/ScaleCoreTests/Fixtures/acaia` are Acaia's test vectors, unchanged, under the [Apache License 2.0](https://github.com/acaia/AcaiaSDK/blob/main/LICENSE).

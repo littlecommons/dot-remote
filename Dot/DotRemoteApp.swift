@@ -16,6 +16,11 @@ struct DotRemoteApp: App {
         let scale = ScaleController()
         _scale = State(initialValue: scale)
         #if os(iOS)
+        // The numbers and graph switch has no font setting in SwiftUI.
+        let small = UIFont.preferredFont(forTextStyle: .subheadline)
+        if let serif = small.fontDescriptor.withDesign(.serif) {
+            UISegmentedControl.appearance().setTitleTextAttributes([.font: UIFont(descriptor: serif, size: 0)], for: .normal)
+        }
         let activity = BrewActivity(scale: scale)
         scale.onUpdate = { activity.sync() }
         self.activity = activity

@@ -68,7 +68,7 @@ struct WatchReadings: View {
         VStack(spacing: 4) {
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(weight)
-                    .font(.system(size: 52, design: .rounded)).monospacedDigit()
+                    .font(.system(size: 52, design: .serif)).monospacedDigit()
                     .lineLimit(1).minimumScaleFactor(0.5)
                 Text(isOunces ? "oz" : "g").font(.body).foregroundStyle(CalmPalette.secondary)
             }
@@ -83,7 +83,7 @@ struct WatchReadings: View {
                         Spacer(minLength: 8)
                         Text(elapsed).accessibilityLabel("shot time").accessibilityValue(elapsed)
                     }
-                    .font(.system(.title3, design: .rounded)).monospacedDigit()
+                    .font(.system(.title3, design: .serif)).monospacedDigit()
                     ProgressView(value: progress).tint(CalmPalette.accent).accessibilityHidden(true)
                     Text(note)
                         .font(.footnote)
@@ -105,6 +105,7 @@ struct WatchReadings: View {
 
     private var controls: some View {
         let running = scale.snapshot.timerState == .running
+        let canUseTimer = running ? scale.canControlTimer : scale.canStartTimer
         return HStack(spacing: 6) {
             Button { scale.perform(.tare) } label: { Text("tare").frame(maxWidth: .infinity, minHeight: 40) }
                 .background(CalmPalette.surface, in: Capsule())
@@ -114,7 +115,7 @@ struct WatchReadings: View {
                 Image(systemName: running ? "pause.fill" : "play.fill").frame(maxWidth: .infinity, minHeight: 40)
             }
             .background(CalmPalette.buttonFill, in: Capsule())
-            .opacity(scale.canControlTimer ? 1 : 0.5).disabled(!scale.canControlTimer)
+            .opacity(canUseTimer ? 1 : 0.5).disabled(!canUseTimer)
             .accessibilityLabel(running ? "pause timer" : "start timer")
             .accessibilityIdentifier("timerButton")
             Button { scale.perform(.reset) } label: {
@@ -151,6 +152,6 @@ struct WatchDisconnected: View {
     private var guidance: String {
         if handoff.inUseElsewhere { return "your iphone is using the scale. leave dot remote there first." }
         if let message = scale.message, message != scale.status { return message }
-        return "wake your dot and close other scale apps."
+        return "wake your scale and close other scale apps."
     }
 }

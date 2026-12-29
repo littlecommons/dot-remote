@@ -20,6 +20,7 @@ struct DotWatchApp: App {
         WindowGroup {
             WatchBrewScreen(scale: scale, handoff: handoff)
                 .tint(CalmPalette.accent)
+                .fontDesign(.serif)
                 #if DEBUG
                 .task {
                     if ProcessInfo.processInfo.arguments.contains("--preview") { scale.loadPreview() }

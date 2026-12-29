@@ -13,10 +13,12 @@ struct WatchScaleScreen: View {
                 Section {
                     Text(scale.deviceName)
                     if let percent = scale.snapshot.batteryPercent { LabeledContent("battery", value: "\(percent)%") }
-                    if scale.snapshot.unit == .ounces {
+                    if scale.snapshot.unit == .ounces, scale.hasScaleSettings {
                         Button("switch to grams") { scale.changeUnit(.grams) }.disabled(!scale.canEditScaleSettings)
                     }
-                    Button("refresh state") { scale.refreshState() }.disabled(scale.busy || scale.isDemo)
+                    if scale.brand == .timemore {
+                        Button("refresh state") { scale.refreshState() }.disabled(scale.busy || scale.isDemo)
+                    }
                     Button("disconnect") { scale.disconnect() }
                 } header: { Text("connected scale") }
             } else {
@@ -36,7 +38,7 @@ struct WatchScaleScreen: View {
                 } header: { Text("nearby scales") } footer: {
                     Text(handoff.inUseElsewhere
                          ? "your iphone is using the scale. leave dot remote there first."
-                         : "wake your dot and close other scale apps.")
+                         : "wake your scale and close other scale apps.")
                 }
             }
         }

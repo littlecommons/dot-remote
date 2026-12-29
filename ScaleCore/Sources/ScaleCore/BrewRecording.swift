@@ -59,19 +59,6 @@ public struct BrewRecording: Sendable {
         riseSamples = 0
     }
 
-    /// The recorded reading closest to a moment in the brew.
-    public func sample(nearest time: TimeInterval) -> BrewSample? {
-        guard !samples.isEmpty else { return nil }
-        var low = 0, high = samples.count - 1
-        while low < high {
-            let middle = (low + high) / 2
-            if samples[middle].time < time { low = middle + 1 } else { high = middle }
-        }
-        guard low > 0 else { return samples[0] }
-        let before = samples[low - 1], after = samples[low]
-        return time - before.time <= after.time - time ? before : after
-    }
-
     public mutating func observe(grams: Double, timer: ScaleTimerState?, elapsed: TimeInterval?, at time: TimeInterval) {
         guard grams.isFinite, time.isFinite else { return }
         follow(timer: timer, elapsed: elapsed, at: time)
@@ -184,5 +171,20 @@ public struct BrewRecording: Sendable {
         begin(origin: riseSince, followsTimer: false)
         append(start, at: 0)
         record(grams, at: time)
+    }
+}
+
+public extension [BrewSample] {
+    /// The recorded reading closest to a moment in the brew.
+    func nearest(to time: TimeInterval) -> BrewSample? {
+        guard !isEmpty else { return nil }
+        var low = 0, high = count - 1
+        while low < high {
+            let middle = (low + high) / 2
+            if self[middle].time < time { low = middle + 1 } else { high = middle }
+        }
+        guard low > 0 else { return self[0] }
+        let before = self[low - 1], after = self[low]
+        return time - before.time <= after.time - time ? before : after
     }
 }

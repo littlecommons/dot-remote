@@ -68,13 +68,13 @@ struct LockScreenBrewView: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 2) {
-                WeightText(state: state, isStale: isStale, font: .system(size: 40, design: .rounded))
+                WeightText(state: state, isStale: isStale, font: .system(size: 40, design: .serif))
                 Text(isStale ? "open dot remote to reconnect" : state.ratioText ?? "weight")
                     .font(.subheadline.monospacedDigit()).foregroundStyle(CalmPalette.secondary)
             }
             Spacer(minLength: 16)
             VStack(alignment: .trailing, spacing: 2) {
-                ElapsedText(state: state, isStale: isStale).font(.system(size: 40, design: .rounded))
+                ElapsedText(state: state, isStale: isStale).font(.system(size: 40, design: .serif))
                 Text("shot time").font(.subheadline).foregroundStyle(CalmPalette.secondary)
             }
         }
@@ -91,7 +91,7 @@ struct WatchBrewView: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline) {
-            ElapsedText(state: state, isStale: isStale, alignment: .leading).font(.system(.title, design: .rounded))
+            ElapsedText(state: state, isStale: isStale, alignment: .leading).font(.system(.title, design: .serif))
             Spacer(minLength: 8)
             VStack(alignment: .trailing, spacing: 0) {
                 WeightText(state: state, isStale: isStale, font: .body)

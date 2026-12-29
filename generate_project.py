@@ -30,12 +30,12 @@ def encode(value, level=0):
 TEAM = "U2WQ5695SA"
 BUNDLE_ID = "com.matiasmoran.DotRemote"
 VERSION, BUILD = "1.0", "1"
-BLUETOOTH_USE = "connect to your timemore dot to show live weight, flow and shot time, and send tare and timer controls."
+BLUETOOTH_USE = "connect to your scale to show live weight, flow and shot time, and send tare and timer controls."
 KINDS = {".swift": "sourcecode.swift", ".xcassets": "folder.assetcatalog", ".xcprivacy": "text.xml", ".plist": "text.plist.xml"}
 
 # Files by folder. Each target below picks the ones it compiles.
 FOLDERS = {
-    "Dot": ["DotRemoteApp.swift", "ContentView.swift", "ScaleController.swift", "BrewActivity.swift", "Assets.xcassets", "PrivacyInfo.xcprivacy", "Info.plist"],
+    "Dot": ["DotRemoteApp.swift", "ContentView.swift", "Theme.swift", "TargetRing.swift", "BrewGraph.swift", "RecipeView.swift", "SettingsView.swift", "SavedWeightsView.swift", "ConnectionView.swift", "ScaleController.swift", "BrewActivity.swift", "Assets.xcassets", "PrivacyInfo.xcprivacy", "Info.plist"],
     "DotWatch": ["DotWatchApp.swift", "WatchBrewScreen.swift", "WatchDoseScreen.swift", "WatchScaleScreen.swift", "Assets.xcassets"],
     "DotActivity": ["DotActivity.swift", "Info.plist"],
     "Shared": ["CalmPalette.swift", "BrewActivityAttributes.swift", "ScaleHandoff.swift"],

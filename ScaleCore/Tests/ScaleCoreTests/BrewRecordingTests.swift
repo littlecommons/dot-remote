@@ -41,9 +41,11 @@ struct BrewRecordingTests {
         f.feed(20, timer: .running, elapsed: { $0 }) { $0 * 2 }
         #expect(f.recording.isActive)
         #expect(abs(f.recording.duration - 19.9) < 0.2)
-        let middle = try #require(f.recording.sample(nearest: 10))
+        let middle = try #require(f.recording.samples.nearest(to: 10))
         #expect(abs(middle.grams - 20) < 0.3)
         #expect(abs(middle.gramsPerSecond - 2) < 0.05)
+        #expect(f.recording.samples.nearest(to: -5)?.time == 0)
+        #expect(f.recording.samples.nearest(to: 99) == f.recording.samples.last)
     }
 
     @Test func attachesToATimerAlreadyRunning() {

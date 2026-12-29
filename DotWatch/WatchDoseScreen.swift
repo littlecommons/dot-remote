@@ -47,7 +47,7 @@ struct WatchDoseScreen: View {
     private func box(_ label: String, _ value: String, _ field: Field) -> some View {
         VStack(spacing: 2) {
             Text(label).font(.footnote).foregroundStyle(CalmPalette.secondary)
-            Text(value).font(.system(.title3, design: .rounded)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
+            Text(value).font(.system(.title3, design: .serif)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
         }
         .frame(maxWidth: .infinity).padding(.vertical, 8).padding(.horizontal, 4)
         .background(CalmPalette.surface, in: RoundedRectangle(cornerRadius: 12))

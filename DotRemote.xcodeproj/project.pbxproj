@@ -17,6 +17,48 @@
 			"path" = "ContentView.swift";
 			"sourceTree" = "<group>";
 		};
+		"65D641168B42B516ACB7A1A5" = {
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"path" = "Theme.swift";
+			"sourceTree" = "<group>";
+		};
+		"189769FA8907B311EFDB1651" = {
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"path" = "TargetRing.swift";
+			"sourceTree" = "<group>";
+		};
+		"95656ECD8F9946E0C6DA4430" = {
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"path" = "BrewGraph.swift";
+			"sourceTree" = "<group>";
+		};
+		"AD44B6E41519F483FE60701E" = {
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"path" = "RecipeView.swift";
+			"sourceTree" = "<group>";
+		};
+		"EF3FFBBC577005F58C1EC3EE" = {
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"path" = "SettingsView.swift";
+			"sourceTree" = "<group>";
+		};
+		"2EC57447A2F77FA7E219417A" = {
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"path" = "SavedWeightsView.swift";
+			"sourceTree" = "<group>";
+		};
+		"2027C58C181E102ABB954DE5" = {
+			"isa" = "PBXFileReference";
+			"lastKnownFileType" = "sourcecode.swift";
+			"path" = "ConnectionView.swift";
+			"sourceTree" = "<group>";
+		};
 		"8DB47AD7DE457505033F61F9" = {
 			"isa" = "PBXFileReference";
 			"lastKnownFileType" = "sourcecode.swift";
@@ -52,6 +94,13 @@
 			"children" = (
 				"4A5CC12CF66C48697E917381",
 				"3C4D5BF81259353996C99C21",
+				"65D641168B42B516ACB7A1A5",
+				"189769FA8907B311EFDB1651",
+				"95656ECD8F9946E0C6DA4430",
+				"AD44B6E41519F483FE60701E",
+				"EF3FFBBC577005F58C1EC3EE",
+				"2EC57447A2F77FA7E219417A",
+				"2027C58C181E102ABB954DE5",
 				"8DB47AD7DE457505033F61F9",
 				"F1C3ED27CBF541CF58788DA9",
 				"795A02A63DC9C1E86758E98F",
@@ -448,7 +497,7 @@
 				"TARGETED_DEVICE_FAMILY" = "4";
 				"INFOPLIST_KEY_WKCompanionAppBundleIdentifier" = "com.matiasmoran.DotRemote";
 				"INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp" = "YES";
-				"INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription" = "connect to your timemore dot to show live weight, flow and shot time, and send tare and timer controls.";
+				"INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription" = "connect to your scale to show live weight, flow and shot time, and send tare and timer controls.";
 				"INFOPLIST_KEY_UISupportedInterfaceOrientations" = "UIInterfaceOrientationPortrait";
 				"ASSETCATALOG_COMPILER_APPICON_NAME" = "AppIcon";
 				"LD_RUNPATH_SEARCH_PATHS" = (
@@ -476,7 +525,7 @@
 				"TARGETED_DEVICE_FAMILY" = "4";
 				"INFOPLIST_KEY_WKCompanionAppBundleIdentifier" = "com.matiasmoran.DotRemote";
 				"INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp" = "YES";
-				"INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription" = "connect to your timemore dot to show live weight, flow and shot time, and send tare and timer controls.";
+				"INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription" = "connect to your scale to show live weight, flow and shot time, and send tare and timer controls.";
 				"INFOPLIST_KEY_UISupportedInterfaceOrientations" = "UIInterfaceOrientationPortrait";
 				"ASSETCATALOG_COMPILER_APPICON_NAME" = "AppIcon";
 				"LD_RUNPATH_SEARCH_PATHS" = (
@@ -523,6 +572,34 @@
 			"isa" = "PBXBuildFile";
 			"fileRef" = "3C4D5BF81259353996C99C21";
 		};
+		"E655D65B913DC905E80FDED5" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "65D641168B42B516ACB7A1A5";
+		};
+		"DF428F3529C14BC3C279BCD9" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "189769FA8907B311EFDB1651";
+		};
+		"979780BEEEBF165DB5CF15B6" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "95656ECD8F9946E0C6DA4430";
+		};
+		"D77F2D3AD8CCDB7DFB5D4F08" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "AD44B6E41519F483FE60701E";
+		};
+		"771CF7515FC75038E04BF544" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "EF3FFBBC577005F58C1EC3EE";
+		};
+		"9FF69CA471A081977C973B98" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "2EC57447A2F77FA7E219417A";
+		};
+		"66FC35AA42EF69AC875B8D3D" = {
+			"isa" = "PBXBuildFile";
+			"fileRef" = "2027C58C181E102ABB954DE5";
+		};
 		"BB2E87416DA859041301609F" = {
 			"isa" = "PBXBuildFile";
 			"fileRef" = "8DB47AD7DE457505033F61F9";
@@ -561,6 +638,13 @@
 			"files" = (
 				"A02B6F0D3E820A5695AF51C2",
 				"93197BF017AD86BFC59621BB",
+				"E655D65B913DC905E80FDED5",
+				"DF428F3529C14BC3C279BCD9",
+				"979780BEEEBF165DB5CF15B6",
+				"D77F2D3AD8CCDB7DFB5D4F08",
+				"771CF7515FC75038E04BF544",
+				"9FF69CA471A081977C973B98",
+				"66FC35AA42EF69AC875B8D3D",
 				"BB2E87416DA859041301609F",
 				"BF510788A306B5BAF05A7710",
 				"82BDBA1F1A2D16CFC67A8838",
@@ -670,7 +754,7 @@
 				"IPHONEOS_DEPLOYMENT_TARGET" = "17.0";
 				"MACOSX_DEPLOYMENT_TARGET" = "14.0";
 				"TARGETED_DEVICE_FAMILY" = "1";
-				"INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription" = "connect to your timemore dot to show live weight, flow and shot time, and send tare and timer controls.";
+				"INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription" = "connect to your scale to show live weight, flow and shot time, and send tare and timer controls.";
 				"INFOPLIST_KEY_NSSupportsLiveActivities" = "YES";
 				"INFOPLIST_FILE" = "Dot/Info.plist";
 				"INFOPLIST_KEY_UILaunchScreen_Generation" = "YES";
@@ -701,7 +785,7 @@
 				"IPHONEOS_DEPLOYMENT_TARGET" = "17.0";
 				"MACOSX_DEPLOYMENT_TARGET" = "14.0";
 				"TARGETED_DEVICE_FAMILY" = "1";
-				"INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription" = "connect to your timemore dot to show live weight, flow and shot time, and send tare and timer controls.";
+				"INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription" = "connect to your scale to show live weight, flow and shot time, and send tare and timer controls.";
 				"INFOPLIST_KEY_NSSupportsLiveActivities" = "YES";
 				"INFOPLIST_FILE" = "Dot/Info.plist";
 				"INFOPLIST_KEY_UILaunchScreen_Generation" = "YES";
