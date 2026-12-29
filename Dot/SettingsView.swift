@@ -61,7 +61,7 @@ struct SettingsView: View {
                         .listRowBackground(CalmTheme.surface)
                 }
                 Section {
-                    Link(destination: URL(string: "https://github.com/littlecommons")!) {
+                    Link(destination: URL(string: "https://littlecommons.org")!) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("made by little commons").foregroundStyle(CalmTheme.accent)
                             Text("small, free apps with open code").font(.footnote).foregroundStyle(CalmTheme.secondary)
@@ -77,6 +77,19 @@ struct SettingsView: View {
                     }
                     .accessibilityIdentifier("contactLink")
                 } header: { Text("about") }
+                .listRowBackground(CalmTheme.surface)
+
+                Section("also by little commons") {
+                    ForEach(LittleCommonsApp.others) { app in
+                        Link(destination: app.page) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(app.name).foregroundStyle(CalmTheme.accent)
+                                Text(app.summary).font(.footnote).foregroundStyle(CalmTheme.secondary)
+                            }
+                        }
+                        .accessibilityLabel("\(app.name), \(app.summary)")
+                    }
+                }
                 .listRowBackground(CalmTheme.surface)
 
                 Section {
@@ -114,4 +127,22 @@ struct SettingsView: View {
         .frame(width: 430, height: 680)
         #endif
     }
+}
+
+/// The other little commons apps. Built in, so nothing is loaded from the
+/// internet. Each page carries its own App Store link.
+private struct LittleCommonsApp: Identifiable {
+    let name: String
+    let summary: String
+    let page: URL
+    var id: String { name }
+
+    static let others = [
+        LittleCommonsApp(name: "demora", summary: "makes changes to your screen-time rules wait",
+                         page: URL(string: "https://littlecommons.org/demora/")!),
+        LittleCommonsApp(name: "dian", summary: "a paper-like journal for your days",
+                         page: URL(string: "https://littlecommons.org/dian/")!),
+        LittleCommonsApp(name: "abcdash", summary: "how fast can you type the alphabet?",
+                         page: URL(string: "https://littlecommons.org/abcdash/")!),
+    ]
 }
