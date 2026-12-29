@@ -38,7 +38,7 @@ FOLDERS = {
     "Dot": ["DotRemoteApp.swift", "ContentView.swift", "Theme.swift", "TargetRing.swift", "BrewGraph.swift", "RecipeView.swift", "SettingsView.swift", "SavedWeightsView.swift", "ConnectionView.swift", "ScaleController.swift", "BrewActivity.swift", "Assets.xcassets", "PrivacyInfo.xcprivacy", "Info.plist"],
     "DotWatch": ["DotWatchApp.swift", "WatchBrewScreen.swift", "WatchDoseScreen.swift", "WatchScaleScreen.swift", "Assets.xcassets"],
     "DotActivity": ["DotActivity.swift", "Info.plist"],
-    "Shared": ["CalmPalette.swift", "BrewActivityAttributes.swift", "ScaleHandoff.swift"],
+    "Shared": ["CalmPalette.swift", "BrewActivityAttributes.swift", "ScaleHandoff.swift", "SavedRecipe.swift"],
 }
 
 
@@ -139,7 +139,7 @@ activity_target = target(
 watch_target = target(
     "DotWatch", watch_app, "com.apple.product-type.application",
     [("DotWatch", f) for f in FOLDERS["DotWatch"]] + [("Dot", "ScaleController.swift"), ("Dot", "PrivacyInfo.xcprivacy"),
-     ("Shared", "CalmPalette.swift"), ("Shared", "ScaleHandoff.swift")],
+     ("Shared", "CalmPalette.swift"), ("Shared", "ScaleHandoff.swift"), ("Shared", "SavedRecipe.swift")],
     {**common(BUNDLE_ID + ".watchkitapp"), "SKIP_INSTALL": "YES",
      "SDKROOT": "watchos", "SUPPORTED_PLATFORMS": "watchos watchsimulator", "WATCHOS_DEPLOYMENT_TARGET": "10.0",
      "TARGETED_DEVICE_FAMILY": "4",
@@ -152,7 +152,7 @@ watch_target = target(
     uses_core=True)
 app_target = target(
     "DotRemote", app, "com.apple.product-type.application",
-    [("Dot", f) for f in FOLDERS["Dot"] if f != "Info.plist"] + [("Shared", "BrewActivityAttributes.swift"), ("Shared", "ScaleHandoff.swift")],
+    [("Dot", f) for f in FOLDERS["Dot"] if f != "Info.plist"] + [("Shared", "BrewActivityAttributes.swift"), ("Shared", "ScaleHandoff.swift"), ("Shared", "SavedRecipe.swift")],
     {**common(BUNDLE_ID),
      "SDKROOT": "iphoneos", "SUPPORTED_PLATFORMS": "iphoneos iphonesimulator macosx",
      "IPHONEOS_DEPLOYMENT_TARGET": "17.0", "MACOSX_DEPLOYMENT_TARGET": "14.0", "TARGETED_DEVICE_FAMILY": "1",

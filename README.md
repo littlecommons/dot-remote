@@ -41,7 +41,7 @@ For automatic dose capture:
 3. The app fills the dose after at least 1.5 seconds and ten stable readings, within a 0.2 g range and low reported flow. Tap **Use dose**.
 4. Replace the dosing container with the intended brewing setup and tare for the next brew. The app tracks acknowledged tare/zero even before coffee dose is configured.
 
-Live ratio is beverage yield ÷ dry coffee dose. The published command table has no ratio command; calculation is local. Manual doses accept 0.1–1,000 g, captured doses 0.5–100 g. Dose and ratio stay in memory for this app session.
+Live ratio is beverage yield ÷ dry coffee dose. The published command table has no ratio command; calculation is local. Manual doses accept 0.1–1,000 g, captured doses 0.5–100 g. Dose and ratio are remembered between launches, separately on the iPhone and the watch.
 
 Dose edits preserve the current net-yield baseline; if needed they adopt a fresh nonnegative gram reading. Editing dose midshot never tares or writes timer state. Ordinary cup-removal, >2 g yield decline, unit-change, interrupted-read, or disconnect invalidation still applies. Auto completion retains peak yield for final ratio after removal while current gram data stays valid. Capture is unavailable while the timer runs. Thresholds are software choices; physical iPhone/DOT validation remains pending.
 
@@ -149,7 +149,7 @@ Debug-only `--preview` uses simulated data, visibly labeled in the screen, and d
 
 The unsigned arm64 iPhone Release app bundle contained **1,109,486 bytes (1.109 MB)** of files with an earlier sage-theme/inline-ratio build. This is an engineering footprint measurement, not an App Store download/install estimate. Rebuilds and signing can change it. [Apple recommends an app-thinning size report or App Store Connect](https://developer.apple.com/documentation/xcode/reducing-your-app-s-size) for distribution measurements.
 
-The app stores selected peripheral identity, automatic-connection preference, app auto-enable/mode preferences, and named saved-weight JSON in its own UserDefaults. Dose and the applied vessel offset are in memory for this session; the offset is not restored on launch. The curve of the latest brew is in memory too. It does not record shots or raw BLE sessions to disk, make network requests, or transmit measurements. Its privacy manifest declares UserDefaults access for app-owned preferences and monotonic-clock access for stale-reading checks and protocol timeouts. The Bluetooth background mode keeps an existing scale connection alive while the Live Activity is showing.
+The app stores selected peripheral identity, automatic-connection preference, app auto-enable/mode preferences, the dose and ratio, and named saved-weight JSON in its own UserDefaults. The applied vessel offset is in memory for this session and is not restored on launch. The curve of the latest brew is in memory too. It does not record shots or raw BLE sessions to disk, make network requests, or transmit measurements. Its privacy manifest declares UserDefaults access for app-owned preferences and monotonic-clock access for stale-reading checks and protocol timeouts. The Bluetooth background mode keeps an existing scale connection alive while the Live Activity is showing.
 
 ## Not yet verified on a physical scale
 

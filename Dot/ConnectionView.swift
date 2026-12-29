@@ -60,15 +60,13 @@ struct ConnectionView: View {
                     }
                     if !scale.isConnected {
                         Section {
-                            LabeledContent("Timemore Dot") { Text("tested") }
-                            LabeledContent("Timemore Basic3 Link") { Text("not tried yet") }
-                            LabeledContent("Bookoo Mini and Ultra") { Text("not tried yet") }
-                            LabeledContent("acaia") { Text("not tried yet") }
+                            Text("Timemore Dot")
+                            Text("Timemore Basic3 Link")
+                            Text("Bookoo Mini and Ultra")
+                            Text("acaia")
                             Link("tell us about your scale", destination: URL(string: "mailto:dot@littlecommons.org?subject=my%20scale")!)
                                 .foregroundStyle(CalmTheme.accent)
-                        } header: { Text("works with") } footer: {
-                            Text("the others follow their maker's published protocol, but have not been tried with a real scale yet.")
-                        }
+                        } header: { Text("works with") }
                     }
                     if !scale.model.isEmpty {
                         Section("device") {

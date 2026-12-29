@@ -105,6 +105,7 @@ struct RecipeView: View {
 
     private func save() {
         guard let recipe, scale.configureRecipe(dose: recipe.doseGrams, target: recipe.targetRatio) else { return }
+        if !scale.isDemo { SavedRecipe(dose: recipe.doseGrams, ratio: recipe.targetRatio).save() }
         dismiss()
     }
 }

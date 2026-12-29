@@ -10,10 +10,10 @@ to any server and does not keep a history of your brews.
 
 **What the app stores on your devices.** The scale you connected to, whether to
 reconnect to it automatically, your Auto timing and background connection
-settings, and the cup weights you save. The Apple Watch app stores the scale you
-connected to, whether to reconnect to it, and your coffee dose and ratio. All of
-this stays in the app's own storage on each device. On iPhone, your coffee dose
-and an applied cup weight are kept only until the app closes.
+settings, your coffee dose and ratio, and the cup weights you save. The Apple
+Watch app stores the scale you connected to, whether to reconnect to it, and your
+coffee dose and ratio. All of this stays in the app's own storage on each device.
+On iPhone, an applied cup weight is kept only until the app closes.
 
 **What the app does not do.** There is no account, advertising, analytics,
 tracking or cloud service. The developer receives no data from the app.

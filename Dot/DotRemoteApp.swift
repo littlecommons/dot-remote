@@ -14,6 +14,9 @@ struct DotRemoteApp: App {
 
     init() {
         let scale = ScaleController()
+        if !ProcessInfo.processInfo.arguments.contains("--preview"), let saved = SavedRecipe.load() {
+            _ = scale.configureRecipe(dose: saved.dose, target: saved.ratio)
+        }
         _scale = State(initialValue: scale)
         #if os(iOS)
         // The numbers and graph switch has no font setting in SwiftUI.
