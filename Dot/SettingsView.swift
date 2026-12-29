@@ -61,45 +61,6 @@ struct SettingsView: View {
                         .listRowBackground(CalmTheme.surface)
                 }
                 Section {
-                    Link(destination: URL(string: "https://littlecommons.org")!) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("made by little commons").foregroundStyle(CalmTheme.accent)
-                            Text("small, free apps with open code").font(.footnote).foregroundStyle(CalmTheme.secondary)
-                        }
-                    }
-                    .accessibilityIdentifier("littleCommonsLink")
-                    Link("source code", destination: URL(string: "https://github.com/littlecommons/dot-remote")!)
-                        .foregroundStyle(CalmTheme.accent)
-                    Link(destination: URL(string: "mailto:dot@littlecommons.org?subject=dot%20remote")!) {
-                        LabeledContent {
-                            Text(verbatim: "dot@littlecommons.org").font(.footnote).foregroundStyle(CalmTheme.secondary)
-                        } label: { Text("contact us").foregroundStyle(CalmTheme.accent) }
-                    }
-                    .accessibilityIdentifier("contactLink")
-                } header: { Text("about") }
-                .listRowBackground(CalmTheme.surface)
-
-                Section("also by little commons") {
-                    ForEach(LittleCommonsApp.others) { app in
-                        Link(destination: app.page) {
-                            HStack(spacing: 12) {
-                                Image(decorative: "Logo-\(app.name)")
-                                    .resizable()
-                                    .frame(width: 48, height: 48)
-                                    .clipShape(.rect(cornerRadius: 11))
-                                    .overlay { RoundedRectangle(cornerRadius: 11).strokeBorder(CalmTheme.rule) }
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(app.name).foregroundStyle(CalmTheme.accent)
-                                    Text(app.summary).font(.footnote).foregroundStyle(CalmTheme.secondary)
-                                }
-                            }
-                        }
-                        .accessibilityLabel("\(app.name), \(app.summary)")
-                    }
-                }
-                .listRowBackground(CalmTheme.surface)
-
-                Section {
                     Link("TIMEMORE's scale protocol", destination: URL(string: "https://github.com/TIMEMORE-COFFEE/open-scale-protocol")!)
                         .foregroundStyle(CalmTheme.accent)
                     Link("Acaia Open Protocol", destination: URL(string: "https://github.com/acaia/AcaiaSDK/tree/main/protocol")!)
@@ -110,6 +71,40 @@ struct SettingsView: View {
                     Text("reads scales using the open protocols by TIMEMORE and Acaia Corp., both under CC BY 4.0, and by BOOKOO. not made or endorsed by any of them.")
                 }
                 .listRowBackground(CalmTheme.surface)
+
+                Section {
+                    ForEach(LittleCommonsApp.others) { OtherAppLink(app: $0) }
+                    Link(destination: URL(string: "https://littlecommons.org")!) {
+                        HStack(spacing: 6) {
+                            Text("little commons website")
+                            Image(systemName: "arrow.up.right").imageScale(.small).accessibilityHidden(true)
+                        }
+                    }
+                    .foregroundStyle(CalmTheme.accent)
+                    .accessibilityHint("opens the browser")
+                    .accessibilityIdentifier("littleCommonsLink")
+                } header: {
+                    HStack(spacing: 8) {
+                        BirdLogo()
+                        Text("also by little commons")
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+                .listRowBackground(CalmTheme.surface)
+
+                Section {
+                    HStack(spacing: 20) {
+                        RoundLink(title: "contact", symbol: "envelope",
+                                  destination: "mailto:dot@littlecommons.org?subject=dot%20remote", hint: "writes an email")
+                            .accessibilityIdentifier("contactLink")
+                        RoundLink(title: "source code", symbol: "chevron.left.forwardslash.chevron.right",
+                                  destination: "https://github.com/littlecommons/dot-remote", hint: "opens github in the browser")
+                        RoundLink(title: "privacy policy", symbol: "hand.raised",
+                                  destination: "https://littlecommons.org/dot-remote/privacy", hint: "opens the browser")
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+                .listRowBackground(Color.clear)
             }
             .formStyle(.grouped)
             .textCase(nil)
@@ -137,20 +132,86 @@ struct SettingsView: View {
 }
 
 /// The other little commons apps. Built in, so nothing is loaded from the
-/// internet: each needs a "Logo-<name>" image in the asset catalog. Each page
+/// internet: each needs a "Logo-<page>" image in the asset catalog. Each page
 /// carries its own App Store link.
 private struct LittleCommonsApp: Identifiable {
     let name: String
     let summary: String
-    let page: URL
-    var id: String { name }
+    let page: String
+    /// The logo file already has the icon's rounded shape and edge.
+    var isShaped = false
+    var id: String { page }
+    var url: URL { URL(string: "https://littlecommons.org/\(page)/")! }
 
     static let others = [
-        LittleCommonsApp(name: "demora", summary: "makes changes to your screen-time rules wait",
-                         page: URL(string: "https://littlecommons.org/demora/")!),
-        LittleCommonsApp(name: "dian", summary: "a paper-like journal for your days",
-                         page: URL(string: "https://littlecommons.org/dian/")!),
-        LittleCommonsApp(name: "abcdash", summary: "how fast can you type the alphabet?",
-                         page: URL(string: "https://littlecommons.org/abcdash/")!),
+        LittleCommonsApp(name: "demora", summary: "makes changes to your screen-time rules wait", page: "demora", isShaped: true),
+        LittleCommonsApp(name: "dian", summary: "a paper-like journal for your days", page: "dian", isShaped: true),
+        LittleCommonsApp(name: "abcdash", summary: "how fast can you type the alphabet?", page: "abcdash"),
+        LittleCommonsApp(name: "so la", summary: "learn to read sheet music", page: "so-la"),
     ]
+}
+
+private struct OtherAppLink: View {
+    let app: LittleCommonsApp
+
+    var body: some View {
+        Link(destination: app.url) {
+            HStack(spacing: 12) {
+                logo.frame(width: 48, height: 48)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(app.name).foregroundStyle(CalmTheme.accent)
+                    Text(app.summary).font(.footnote).foregroundStyle(CalmTheme.secondary)
+                }
+                .multilineTextAlignment(.leading)
+            }
+        }
+        .accessibilityLabel("\(app.name), \(app.summary)")
+        .accessibilityHint("opens the browser")
+    }
+
+    @ViewBuilder private var logo: some View {
+        let image = Image(decorative: "Logo-\(app.page)").resizable().interpolation(.high)
+        if app.isShaped {
+            image
+        } else {
+            image.clipShape(.rect(cornerRadius: 11))
+                .overlay { RoundedRectangle(cornerRadius: 11).strokeBorder(CalmTheme.rule) }
+        }
+    }
+}
+
+/// The little commons bird in the color of the heading beside it, growing with the text.
+private struct BirdLogo: View {
+    @ScaledMetric(relativeTo: .headline) private var height = 16.0
+
+    var body: some View {
+        LittleCommonsBird()
+            .stroke(style: StrokeStyle(lineWidth: height * LittleCommonsBird.line, lineCap: .round, lineJoin: .round))
+            .frame(width: height * LittleCommonsBird.aspect, height: height)
+            .accessibilityHidden(true)
+    }
+}
+
+/// A link that shows only its icon, at a fixed size. VoiceOver reads the title,
+/// and holding it at larger text sizes shows it enlarged.
+private struct RoundLink: View {
+    let title: String
+    let symbol: String
+    let destination: String
+    let hint: String
+
+    var body: some View {
+        Link(destination: URL(string: destination)!) {
+            Label(title, systemImage: symbol)
+                .labelStyle(.iconOnly)
+                .font(.system(size: 22, weight: .medium))
+                .foregroundStyle(CalmTheme.ink)
+                .frame(width: 60, height: 60)
+                .background(CalmTheme.surface, in: .circle)
+                .contentShape(.circle)
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(hint)
+        .accessibilityShowsLargeContentViewer()
+    }
 }
