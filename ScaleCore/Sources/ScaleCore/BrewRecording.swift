@@ -11,8 +11,9 @@ public struct BrewSample: Equatable, Sendable {
 
 /// The weight curve of the latest brew, held in memory only. It follows the
 /// scale's timer: while that runs, every reading is kept. Without one, it begins
-/// when the weight starts to climb and ends when the cup is lifted. The finished
-/// curve stays until a tare, a timer reset or the next brew.
+/// when the weight starts to climb and rests once nothing has changed for a
+/// minute. Lifting the cup only ends it after the timer was paused. The curve
+/// stays until a tare, a timer reset or the next brew.
 public struct BrewRecording: Sendable {
     public private(set) var samples: [BrewSample] = []
     public private(set) var isActive = false
@@ -31,7 +32,7 @@ public struct BrewRecording: Sendable {
     private var flow = FlowEstimator()
     private var recent: [(time: TimeInterval, grams: Double)] = []
     private var sustainedPeak = -Double.infinity
-    private var lastGrowth: (time: TimeInterval, grams: Double) = (0, 0)
+    private var lastChange: (time: TimeInterval, grams: Double) = (0, 0)
     /// The weight is well below what was in the cup, and has been since then.
     private var droppedSince: TimeInterval?
     /// Readings held back until it is clear whether the cup was lifted.
@@ -112,7 +113,7 @@ public struct BrewRecording: Sendable {
         self.origin = origin
         self.followsTimer = followsTimer
         isActive = true
-        lastGrowth = (0, -.infinity)
+        lastChange = (0, -.infinity)
     }
 
     private mutating func record(_ grams: Double, at time: TimeInterval) {
@@ -131,7 +132,7 @@ public struct BrewRecording: Sendable {
         if sustainedPeak.isFinite, grams < sustainedPeak - max(5, abs(sustainedPeak) * 0.1) {
             let since = droppedSince ?? moment
             droppedSince = since
-            if timerIsDone {
+            if pausedAt != nil {
                 // Lifting the cup ends the brew. A shorter dip belongs to the curve.
                 undecided.append((moment, grams))
                 if moment - since >= 1 { finish(liftedAt: since) }
@@ -143,16 +144,14 @@ public struct BrewRecording: Sendable {
         for reading in undecided { append(reading.grams, at: reading.moment) }
         undecided = []
 
-        if grams >= lastGrowth.grams + 0.2 { lastGrowth = (moment, grams) }
-        if !followsTimer, moment - lastGrowth.time > Self.quietTime {
+        if abs(grams - lastChange.grams) >= 0.5 { lastChange = (moment, grams) }
+        if !followsTimer, moment - lastChange.time > Self.quietTime {
             isActive = false
-            samples.removeAll { $0.time > lastGrowth.time + 5 }
+            samples.removeAll { $0.time > lastChange.time + 5 }
             return
         }
         append(grams, at: moment)
     }
-
-    private var timerIsDone: Bool { !followsTimer || pausedAt != nil }
 
     private mutating func finish(liftedAt moment: TimeInterval) {
         isActive = false
@@ -192,6 +191,13 @@ public struct BrewRecording: Sendable {
         if riseSince == nil { riseSince = time }
         riseSamples += 1
         guard let riseSince, riseSamples >= 3, time - riseSince >= 0.3 else { return }
+        // More of the same brew after a long rest.
+        if !followsTimer, let last = samples.last, last.grams > 1, abs(start - last.grams) <= 2 {
+            isActive = true
+            lastChange = (time - origin, grams)
+            record(grams, at: time)
+            return
+        }
         // A finished curve only gives way to a new brew that starts from zero.
         guard samples.isEmpty || abs(start) <= 1 else { return }
         begin(origin: riseSince, followsTimer: false)

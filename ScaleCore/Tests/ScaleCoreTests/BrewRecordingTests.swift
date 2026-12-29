@@ -151,6 +151,36 @@ struct BrewRecordingTests {
         #expect(zip(samples, samples.dropFirst()).allSatisfy { $1.time - $0.time < 0.25 })
     }
 
+    /// The same presses with the timer never started.
+    @Test func theCurveKeepsGoingWithoutTheTimerToo() throws {
+        var f = Feeder()
+        f.feed(2, timer: .reset) { _ in 0 }
+        f.feed(3, timer: .reset) { $0 * 4 }
+        for second in 1...50 {
+            f.feed(1, timer: .reset) { Self.pressed(Double(second - 1) + $0) }
+            #expect(f.recording.isActive)
+            #expect(abs(f.recording.duration - 3 - Double(second)) < 0.8, "stopped at \(f.recording.duration) s")
+        }
+        #expect(f.recording.samples.last?.grams == 0)
+        #expect(f.recording.samples.last?.gramsPerSecond == 0)
+        #expect(f.recording.samples.filter(\.startsSegment).count == 1)
+    }
+
+    @Test func withoutATimerTheCurveOnlyRestsWhenNothingHappens() throws {
+        var f = Feeder()
+        f.feed(2, timer: .reset) { _ in 0 }
+        f.feed(20, timer: .reset) { $0 * 5 }
+        f.feed(90, timer: .reset) { _ in 100 }
+        #expect(!f.recording.isActive)
+        #expect(f.recording.duration < 27)
+        // More water on the same brew carries on where it was.
+        f.feed(10, timer: .reset) { 100 + $0 * 5 }
+        #expect(f.recording.isActive)
+        #expect(try #require(f.recording.samples.last).grams > 145)
+        #expect(f.recording.duration > 115)
+        #expect(f.recording.samples.contains { abs($0.grams - 50) < 1 })
+    }
+
     @Test func aKnockDoesNotEndTheCurve() {
         var f = Feeder()
         f.feed(10, timer: .running, elapsed: { $0 }) { $0 }
@@ -182,6 +212,8 @@ struct BrewRecordingTests {
         f.feed(3, timer: .reset) { _ in 0 }
         f.feed(20, timer: .reset) { $0 * 2 }
         f.feed(5, timer: .reset) { _ in -180 }
+        #expect(f.recording.isActive)
+        f.feed(60, timer: .reset) { _ in -180 }
         let kept = f.recording.samples
         #expect(!f.recording.isActive)
         f.feed(5, timer: .reset) { _ in 40 }
@@ -244,7 +276,9 @@ struct BrewRecordingTests {
         // The weight the curve adds up to is the weight that was poured.
         // It starts at -6.2 g, a hand coming off the scale, which is not flow.
         #expect(recording.samples.prefix { $0.time < 2 }.allSatisfy { $0.gramsPerSecond == 0 })
-        let poured = try #require(recording.samples.last).grams - max(recording.samples[0].grams, 0)
+        // It ends with the cup being lifted, which is not flow either.
+        let poured = try #require(recording.samples.nearest(to: 40)).grams - max(recording.samples[0].grams, 0)
+        #expect(try #require(recording.samples.last).grams < -300)
         let summed = zip(recording.samples, recording.samples.dropFirst()).reduce(0) { sum, pair in
             sum + (pair.1.time - pair.0.time) * (pair.0.gramsPerSecond + pair.1.gramsPerSecond) / 2
         }

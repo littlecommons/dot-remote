@@ -10,6 +10,8 @@ struct BrewGraph: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     /// The height of a line of axis numbers. Everything around them follows it.
     @ScaledMetric(relativeTo: .footnote) private var labelHeight = 16.0
+    /// Where the finger is. Clears itself even when iOS interrupts the drag.
+    @GestureState private var finger: Double?
 
     var body: some View {
         GeometryReader { box in
@@ -18,9 +20,9 @@ struct BrewGraph: View {
                 .contentShape(Rectangle())
                 .gesture(
                     DragGesture(minimumDistance: typeSize.isAccessibilitySize ? 12 : 0)
-                        .onChanged { selectedTime = samples.isEmpty ? nil : plot.time(at: $0.location.x) }
-                        .onEnded { _ in selectedTime = nil }
+                        .updating($finger) { drag, finger, _ in finger = drag.location.x }
                 )
+                .onChange(of: finger) { selectedTime = samples.isEmpty ? nil : finger.map(plot.time(at:)) }
         }
         .overlay {
             if samples.isEmpty {

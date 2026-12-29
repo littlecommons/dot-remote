@@ -557,12 +557,14 @@ final class ScaleController: NSObject {
                 default: 0
                 }
             }
-            demoTimer = .running
+            let untimed = ProcessInfo.processInfo.arguments.contains("--untimed")
+            demoTimer = untimed ? .reset : .running
             demoWeight = 0
             for step in 0..<Int(demoSeconds * 10) {
-                let t = Double(step) / 10
-                recording.observe(grams: pressed(t), timer: .running, elapsed: t.rounded(.down), at: now - demoSeconds + t)
+                let t = Double(step) / 10, slow = untimed && t < 2 ? t * 4 : pressed(t)
+                recording.observe(grams: slow, timer: demoTimer, elapsed: untimed ? 0 : t.rounded(.down), at: now - demoSeconds + t)
             }
+            if untimed { demoSeconds = 0 }
         }
         if ProcessInfo.processInfo.arguments.contains("--auto-on") { autoSelected = true }
         if ProcessInfo.processInfo.arguments.contains("--weights") {
