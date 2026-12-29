@@ -40,6 +40,8 @@ public struct ScaleMeasurement: Equatable, Sendable {
 
 public enum ScaleEvent: Equatable, Sendable {
     case measurement(ScaleMeasurement)
+    /// A decoded reading from a scale that is not made by Timemore.
+    case reading(ScaleReading)
     case battery(percent: UInt8, bars: UInt8)
     case unit(WeightUnit)
     case timer(ScaleTimerState)
