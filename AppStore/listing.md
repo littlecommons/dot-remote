@@ -104,9 +104,8 @@ Support is handled through GitHub Issues on the public repo
 - **Content rights:** No third-party content.
 - **Bundle ID:** `com.matiasmoran.DotRemote` (team U2WQ5695SA, already in the project)
 - **SKU:** any private text, e.g. `dotremote-ios`
-- **Platforms:** version 1.0 is iPhone only. This branch also targets iPad, so the
-  version that ships it needs iPad screenshots (13-inch), and iPad support
-  cannot be removed again in a later update.
+- **Platforms:** iPhone and iPad, with a watch app. App Store Connect needs iPad
+  screenshots (13-inch), and iPad support cannot be removed in a later update.
 - **Version:** the project says **0.1.0** (build 1). Consider changing it to 1.0 in
   Xcode before archiving; App Store Connect shows this number to customers.
 - **Price:** not decided; choose in Pricing and Availability.
