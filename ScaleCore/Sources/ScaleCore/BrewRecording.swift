@@ -10,8 +10,9 @@ public struct BrewSample: Equatable, Sendable {
 }
 
 /// The weight curve of the latest brew, held in memory only. It follows the
-/// scale's timer. Without one, it begins when the weight starts to climb. The
-/// finished curve stays until a tare, a timer reset or the next brew.
+/// scale's timer: while that runs, every reading is kept. Without one, it begins
+/// when the weight starts to climb and ends when the cup is lifted. The finished
+/// curve stays until a tare, a timer reset or the next brew.
 public struct BrewRecording: Sendable {
     public private(set) var samples: [BrewSample] = []
     public private(set) var isActive = false
@@ -31,7 +32,11 @@ public struct BrewRecording: Sendable {
     private var recent: [(time: TimeInterval, grams: Double)] = []
     private var sustainedPeak = -Double.infinity
     private var lastGrowth: (time: TimeInterval, grams: Double) = (0, 0)
+    /// The weight is well below what was in the cup, and has been since then.
     private var droppedSince: TimeInterval?
+    /// Readings held back until it is clear whether the cup was lifted.
+    private var undecided: [(moment: TimeInterval, grams: Double)] = []
+    private var lastBelowZero = -Double.infinity
     // Looks for a gradual rise while nothing is being recorded.
     private var baseline: Double?
     private var previousGrams: Double?
@@ -52,6 +57,8 @@ public struct BrewRecording: Sendable {
     public mutating func interrupt() {
         lastTimer = nil
         brokenLine = true
+        undecided = []
+        droppedSince = nil
         recent = []
         baseline = nil
         previousGrams = nil
@@ -85,6 +92,8 @@ public struct BrewRecording: Sendable {
                 }
                 origin = time - elapsed
                 samples.removeAll { $0.time >= elapsed }
+                undecided = []
+                droppedSince = nil
                 isActive = true
             }
         case .paused:
@@ -120,13 +129,19 @@ public struct BrewRecording: Sendable {
         }
 
         if sustainedPeak.isFinite, grams < sustainedPeak - max(5, abs(sustainedPeak) * 0.1) {
-            // The cup or dripper was lifted. While the timer runs it may return.
-            if droppedSince == nil { droppedSince = time }
-            brokenLine = true
-            if timerIsDone, let droppedSince, time - droppedSince >= 1 { isActive = false }
-            return
+            let since = droppedSince ?? moment
+            droppedSince = since
+            if timerIsDone {
+                // Lifting the cup ends the brew. A shorter dip belongs to the curve.
+                undecided.append((moment, grams))
+                if moment - since >= 1 { finish(liftedAt: since) }
+                return
+            }
+        } else {
+            droppedSince = nil
         }
-        droppedSince = nil
+        for reading in undecided { append(reading.grams, at: reading.moment) }
+        undecided = []
 
         if grams >= lastGrowth.grams + 0.2 { lastGrowth = (moment, grams) }
         if !followsTimer, moment - lastGrowth.time > Self.quietTime {
@@ -139,9 +154,20 @@ public struct BrewRecording: Sendable {
 
     private var timerIsDone: Bool { !followsTimer || pausedAt != nil }
 
+    private mutating func finish(liftedAt moment: TimeInterval) {
+        isActive = false
+        undecided = []
+        // The cup often leaves just before the timer is stopped. That fall below
+        // zero is not part of the brew.
+        if let last = samples.last, last.grams < -5 { samples.removeAll { $0.time >= moment } }
+    }
+
     private mutating func append(_ grams: Double, at moment: TimeInterval) {
         let starts = brokenLine || samples.isEmpty
         if starts { flow.reset() }
+        // A cup being taken off and put back is not flow.
+        if grams < -1 { lastBelowZero = moment }
+        if moment - lastBelowZero < 1 { flow.reset() }
         let rate = max(0, flow.observe(grams: grams, at: moment))
         // Packets arrive unevenly, so a little early still counts.
         if let last = samples.last, moment - last.time < spacing * 0.9, !starts { return }

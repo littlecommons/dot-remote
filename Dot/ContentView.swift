@@ -453,7 +453,7 @@ private struct GraphPage: View {
                 WeightReadout(numbers: numbers, size: 110, goalFont: .title2, goal: numbers.unit, alignment: .leading)
                 time(size: 42)
                 RatioButton(ratio: numbers.ratio, size: 34, action: editDose)
-                graph.frame(height: 440).padding(.horizontal, -24)
+                graph.frame(height: 560).padding(.horizontal, -24)
             }
             .padding(24)
         } else {

@@ -88,14 +88,67 @@ struct BrewRecordingTests {
         #expect(f.recording.samples.isEmpty)
     }
 
-    @Test func liftingADripperLeavesAGapAndContinues() {
+    @Test func liftingADripperKeepsTimeAndIsNotFlow() throws {
         var f = Feeder()
         f.feed(30, timer: .running, elapsed: { $0 }) { $0 * 5 }
         f.feed(3, timer: .running, elapsed: { 30 + $0 }) { _ in -300 }
+        #expect(abs(f.recording.duration - 32.9) < 0.2)
         f.feed(10, timer: .running, elapsed: { 33 + $0 }) { 150 + $0 * 5 }
         #expect(f.recording.isActive)
-        #expect(f.recording.samples.allSatisfy { $0.grams >= 0 })
-        #expect(f.recording.samples.filter(\.startsSegment).count == 2)
+        #expect(f.recording.samples.filter(\.startsSegment).count == 1)
+        #expect(try #require(f.recording.samples.map(\.gramsPerSecond).max()) < 5.5)
+        #expect(abs(try #require(f.recording.samples.last).gramsPerSecond - 5) < 0.1)
+    }
+
+    @Test func liftingTheCupJustBeforeStoppingTheTimerIsLeftOut() throws {
+        var f = Feeder()
+        f.feed(28, timer: .running, elapsed: { $0 }) { min($0 * 1.5, 36) }
+        f.feed(2, timer: .running, elapsed: { 28 + $0 }) { _ in -180 }
+        f.feed(4, timer: .paused, elapsed: { _ in 30 }) { _ in -180 }
+        #expect(!f.recording.isActive)
+        #expect(f.recording.samples.last?.grams == 36)
+        #expect(abs(f.recording.duration - 28) < 0.2)
+    }
+
+    @Test func aShortDipWithoutATimerIsPartOfTheCurve() {
+        var f = Feeder()
+        f.feed(2, timer: .reset) { _ in 0 }
+        f.feed(12, timer: .reset) { $0 * 3 }
+        f.feed(0.5, timer: .reset) { _ in 10 }
+        f.feed(5, timer: .reset) { 36 + $0 * 3 }
+        #expect(f.recording.isActive)
+        #expect(f.recording.samples.contains { $0.grams == 10 && $0.time > 10 })
+        #expect(f.recording.samples.filter(\.startsSegment).count == 1)
+        #expect(zip(f.recording.samples, f.recording.samples.dropFirst()).allSatisfy { $0.time < $1.time })
+    }
+
+    /// Pressing the scale by hand, as on a real one that froze the graph: quick
+    /// presses, a slow climb with dips, then nothing on it while the timer runs.
+    static func pressed(_ t: Double) -> Double {
+        switch t {
+        case 1.5..<2.4: 44 * sin((t - 1.5) / 0.9 * .pi)
+        case 3.7..<5.2: 62 * sin((t - 3.7) / 1.5 * .pi)
+        case 7.2..<8: 53 * sin((t - 7.2) / 0.8 * .pi)
+        case 9..<12.6: 10 + (t - 9) * 7
+        case 12.6..<13: 18
+        case 13..<14.4: 32 + (t - 13) * 20
+        case 14.4..<15.6: 26
+        case 15.6..<16.4: 30 + (t - 15.6) * 40
+        default: 0
+        }
+    }
+
+    @Test func theCurveKeepsUpWithTheTimerWhateverTheWeightDoes() throws {
+        var f = Feeder()
+        for second in 0..<60 {
+            f.feed(1, timer: .running, elapsed: { Double(second) + $0 }) { Self.pressed(Double(second) + $0) }
+            #expect(f.recording.duration > Double(second) + 0.8, "stopped at \(f.recording.duration) s")
+        }
+        let samples = f.recording.samples
+        #expect(samples.last?.grams == 0)
+        #expect(samples.last?.gramsPerSecond == 0)
+        #expect(samples.filter(\.startsSegment).count == 1, "no gaps while readings arrive")
+        #expect(zip(samples, samples.dropFirst()).allSatisfy { $1.time - $0.time < 0.25 })
     }
 
     @Test func aKnockDoesNotEndTheCurve() {
@@ -189,7 +242,9 @@ struct BrewRecordingTests {
         let most = try #require(recording.samples.map(\.gramsPerSecond).max())
         #expect(most < 40, "the scale itself reports spikes up to 99 g/s")
         // The weight the curve adds up to is the weight that was poured.
-        let poured = try #require(recording.samples.last).grams - recording.samples[0].grams
+        // It starts at -6.2 g, a hand coming off the scale, which is not flow.
+        #expect(recording.samples.prefix { $0.time < 2 }.allSatisfy { $0.gramsPerSecond == 0 })
+        let poured = try #require(recording.samples.last).grams - max(recording.samples[0].grams, 0)
         let summed = zip(recording.samples, recording.samples.dropFirst()).reduce(0) { sum, pair in
             sum + (pair.1.time - pair.0.time) * (pair.0.gramsPerSecond + pair.1.gramsPerSecond) / 2
         }

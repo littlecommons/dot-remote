@@ -55,11 +55,11 @@ The library persists, but the applied offset is transient and is not restored on
 
 ## Graph
 
-**graph** draws weight above and flow below on one time line, with the target as a dashed line. Drag across it to read a moment; the numbers above change to it until you let go. VoiceOver gets a summary and an audio graph of the weight.
+**graph** draws weight above and flow below, each with its own numbers up the side and the same time line. The numbers are round steps that follow the range. The target is a dashed line. Drag across it to read a moment; the numbers above change to it until you let go. VoiceOver gets a summary and an audio graph of the weight.
 
-The curve follows the scale's timer. Without the timer it starts when the weight climbs gradually by half a gram, so placing a cup does not start it. It keeps drawing for ten seconds after a pause to catch the last drips. While the timer runs, lifting the dripper or cup leaves a gap and the curve continues when it returns. The finished curve stays until a tare, a timer reset or the next brew.
+The curve follows the scale's timer. Without the timer it starts when the weight climbs gradually by half a gram, so placing a cup does not start it. It keeps drawing for ten seconds after a pause to catch the last drips. While the timer runs every reading is drawn, whatever the weight does, and a weight below zero is drawn at zero. With the timer stopped, lifting the cup ends the curve. The finished curve stays until a tare, a timer reset or the next brew.
 
-Flow in the graph is measured from the weight over the last second, because the flow the DOT reports jumps between packets. Readings are held in memory only, at most 1,200 per brew, and are never saved or sent. The graph uses grams.
+Flow in the graph is measured from the weight over the last second, because the flow the DOT reports jumps between packets. It stays at zero for a second after a cup is put back. Both lines are smoothed between readings but pass through every real peak and dip, never go beyond them, and end at the latest reading. Readings are held in memory only, at most 1,200 per brew, and are never saved or sent. The graph uses grams.
 
 ## Main controls
 

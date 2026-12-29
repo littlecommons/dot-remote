@@ -518,9 +518,10 @@ final class ScaleController: NSObject {
         manufacturer = "TIMEMORE"
         snapshot.apply(.unit(.grams), at: now, integrity: .unavailable)
         snapshot.apply(.battery(percent: 100, bars: 3), at: now, integrity: .unavailable)
-        demoSeconds = 28
+        let isLong = ProcessInfo.processInfo.arguments.contains("--long")
+        demoSeconds = isLong ? 210 : 28
         demoTimer = ProcessInfo.processInfo.arguments.contains("--running") ? .running : .paused
-        demoWeight = ProcessInfo.processInfo.arguments.contains("--low") ? 236 : 365
+        demoWeight = isLong ? 3124 : ProcessInfo.processInfo.arguments.contains("--low") ? 236 : 365
         lastDemoTick = now
         if ProcessInfo.processInfo.arguments.contains("--auto") {
             autoEnabled = true
@@ -541,6 +542,26 @@ final class ScaleController: NSObject {
                 let t = Double(step) / 10
                 recording.observe(grams: demoWeight / 10 * poured(t) / poured(demoSeconds), timer: .running,
                                   elapsed: t.rounded(.down), at: now - demoSeconds + t)
+            }
+        }
+        if ProcessInfo.processInfo.arguments.contains("--pressed") {
+            // The scale pressed by hand, then left empty with the timer running.
+            func pressed(_ t: Double) -> Double {
+                switch t {
+                case 1.5..<2.4: 44 * sin((t - 1.5) / 0.9 * .pi)
+                case 3.7..<5.2: 62 * sin((t - 3.7) / 1.5 * .pi)
+                case 7.2..<8: 53 * sin((t - 7.2) / 0.8 * .pi)
+                case 9..<14.4: 10 + (t - 9) * 7 + 2 * sin(t * 9)
+                case 14.4..<15.6: 26
+                case 15.6..<16.4: 30 + (t - 15.6) * 40
+                default: 0
+                }
+            }
+            demoTimer = .running
+            demoWeight = 0
+            for step in 0..<Int(demoSeconds * 10) {
+                let t = Double(step) / 10
+                recording.observe(grams: pressed(t), timer: .running, elapsed: t.rounded(.down), at: now - demoSeconds + t)
             }
         }
         if ProcessInfo.processInfo.arguments.contains("--auto-on") { autoSelected = true }
@@ -596,7 +617,7 @@ final class ScaleController: NSObject {
             }
             if demoTimer == .running {
                 demoSeconds = min(demoSeconds + now - lastDemoTick, 3599)
-                demoWeight += 21 * (now - lastDemoTick)
+                if !ProcessInfo.processInfo.arguments.contains("--pressed") { demoWeight += 21 * (now - lastDemoTick) }
             }
             lastDemoTick = now
             updateDemo()

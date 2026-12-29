@@ -8,10 +8,12 @@ struct BrewGraph: View {
     let target: Double?
     @Binding var selectedTime: TimeInterval?
     @Environment(\.dynamicTypeSize) private var typeSize
+    /// The height of a line of axis numbers. Everything around them follows it.
+    @ScaledMetric(relativeTo: .footnote) private var labelHeight = 16.0
 
     var body: some View {
         GeometryReader { box in
-            let plot = GraphLayout(samples: samples, target: target, size: box.size, largeText: typeSize.isAccessibilitySize)
+            let plot = GraphLayout(samples: samples, target: target, size: box.size, labelHeight: labelHeight)
             Canvas { context, _ in draw(plot, in: &context) }
                 .contentShape(Rectangle())
                 .gesture(
@@ -46,65 +48,69 @@ struct BrewGraph: View {
         func text(_ string: String, _ font: Font = label, _ color: Color = CalmTheme.fieldSecondary) -> Text {
             Text(string).font(font).foregroundStyle(color)
         }
-        func line(y: Double, _ color: Color, _ style: StrokeStyle) {
-            context.stroke(Path { $0.move(to: CGPoint(x: 0, y: y)); $0.addLine(to: CGPoint(x: plot.size.width, y: y)) },
-                           with: .color(color), style: style)
+        func line(from start: CGPoint, to end: CGPoint, _ color: Color, _ style: StrokeStyle = StrokeStyle(lineWidth: 1)) {
+            context.stroke(Path { $0.move(to: start); $0.addLine(to: end) }, with: .color(color), style: style)
         }
 
-        for grams in plot.gramTicks {
-            line(y: plot.y(grams: grams), CalmTheme.track, StrokeStyle(lineWidth: 1))
-            if grams > 0 {
-                context.draw(text("\(Int(grams)) g"), at: CGPoint(x: plot.leading, y: plot.y(grams: grams) - 3), anchor: .bottomLeading)
+        for panel in [plot.weight, plot.flow] {
+            let area = panel.area
+            for second in plot.timeTicks {
+                line(from: CGPoint(x: plot.x(second), y: area.minY), to: CGPoint(x: plot.x(second), y: area.maxY), CalmTheme.track.opacity(0.6))
+            }
+            for value in panel.axis.ticks {
+                let y = panel.y(value)
+                // Starts after the target's label where it would run through it.
+                let isBehindLabel = panel.showsTarget && target.map { value > $0 && panel.y($0) - y < labelHeight * 1.5 } ?? false
+                line(from: CGPoint(x: area.minX + (isBehindLabel ? labelHeight * 6 : 0), y: y), to: CGPoint(x: area.maxX, y: y), CalmTheme.track)
+                context.draw(text(panel.label(value)), at: CGPoint(x: area.minX - 8, y: y), anchor: .trailing)
+            }
+            // The two axes themselves.
+            line(from: CGPoint(x: area.minX, y: area.minY), to: CGPoint(x: area.minX, y: area.maxY), CalmTheme.fieldSecondary)
+            line(from: CGPoint(x: area.minX, y: area.maxY), to: CGPoint(x: area.maxX, y: area.maxY), CalmTheme.fieldSecondary)
+            guard panel.showsTime else { continue }
+            for second in plot.timeTicks {
+                context.draw(text(plot.label(second)), at: CGPoint(x: plot.x(second), y: area.maxY + plot.timeGap), anchor: .top)
             }
         }
-        line(y: plot.flowPanel.maxY, CalmTheme.track, StrokeStyle(lineWidth: 1))
-        for second in plot.timeTicks {
-            let isFirst = second == 0
-            context.draw(text(plot.label(second)), at: CGPoint(x: plot.x(second), y: plot.flowPanel.maxY + 6), anchor: isFirst ? .topLeading : .top)
-        }
 
-        var area = context
-        area.clip(to: Path(plot.weightPanel))
-        for segment in plot.segments {
-            guard let first = segment.first, let last = segment.last else { continue }
-            var fill = plot.path(segment) { plot.y(grams: $0.grams) }
-            fill.addLine(to: CGPoint(x: plot.x(last.time), y: plot.y(grams: 0)))
-            fill.addLine(to: CGPoint(x: plot.x(first.time), y: plot.y(grams: 0)))
-            area.fill(fill, with: .color(CalmTheme.track))
-        }
+        let weightLine = plot.path(plot.weight, plot.weightCurves), flowLine = plot.path(plot.flow, plot.flowCurves)
+        var weightArea = context
+        weightArea.clip(to: Path(plot.weight.area.insetBy(dx: -2, dy: -2)))
+        weightArea.fill(plot.path(plot.weight, plot.weightCurves, closed: true), with: .color(CalmTheme.track))
 
+        let caption = Font.system(.subheadline, design: .serif)
         if let target {
-            let y = plot.y(grams: target)
-            line(y: y, CalmTheme.fieldSecondary, StrokeStyle(lineWidth: 1.5, dash: [6, 4]))
-            context.draw(text("target \(target.formatted(.number.precision(.fractionLength(0...1)))) g", .system(.subheadline, design: .serif)),
-                         at: CGPoint(x: plot.leading, y: y - 4), anchor: .bottomLeading)
+            let y = plot.weight.y(target)
+            line(from: CGPoint(x: plot.weight.area.minX, y: y), to: CGPoint(x: plot.weight.area.maxX, y: y),
+                 CalmTheme.fieldSecondary, StrokeStyle(lineWidth: 1.5, dash: [6, 4]))
+            context.draw(text("target \(target.formatted(.number.precision(.fractionLength(0...1)))) g", caption),
+                         at: CGPoint(x: plot.weight.area.minX + 8, y: y - 3), anchor: .bottomLeading)
         }
 
-        let shown = selectedTime.flatMap(plot.sample(nearest:)) ?? samples.last
-        let captionY = plot.flowPanel.minY - 6
-        context.draw(text("flow, g/s", .system(.subheadline, design: .serif)), at: CGPoint(x: plot.leading, y: captionY), anchor: .bottomLeading)
+        let shown = selectedTime.flatMap(samples.nearest(to:)) ?? samples.last
+        context.draw(text("weight, g", caption), at: CGPoint(x: plot.edge, y: plot.weight.captionY), anchor: .leading)
+        context.draw(text("flow, g/s", caption), at: CGPoint(x: plot.edge, y: plot.flow.captionY), anchor: .leading)
         if let shown {
             context.draw(text(shown.gramsPerSecond.formatted(.number.precision(.fractionLength(1))),
                               .system(.title3, design: .serif, weight: .medium).monospacedDigit(), CalmTheme.ink),
-                         at: CGPoint(x: plot.size.width - plot.trailing, y: captionY), anchor: .bottomTrailing)
+                         at: CGPoint(x: plot.flow.area.maxX, y: plot.flow.captionY), anchor: .trailing)
         }
 
+        weightArea.stroke(weightLine, with: .color(CalmTheme.accent), style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
         var flowArea = context
-        flowArea.clip(to: Path(plot.flowPanel.insetBy(dx: 0, dy: -2)))
-        for segment in plot.segments {
-            area.stroke(plot.path(segment) { plot.y(grams: $0.grams) }, with: .color(CalmTheme.accent),
-                        style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
-            flowArea.stroke(plot.path(segment) { plot.y(flow: $0.gramsPerSecond) }, with: .color(CalmTheme.accent),
-                            style: StrokeStyle(lineWidth: 2.2, lineCap: .round, lineJoin: .round))
-        }
+        flowArea.clip(to: Path(plot.flow.area.insetBy(dx: -2, dy: -2)))
+        flowArea.stroke(flowLine, with: .color(CalmTheme.accent), style: StrokeStyle(lineWidth: 2.2, lineCap: .round, lineJoin: .round))
 
         guard let shown else { return }
         let x = plot.x(shown.time)
         if selectedTime != nil {
-            context.stroke(Path { $0.move(to: CGPoint(x: x, y: 0)); $0.addLine(to: CGPoint(x: x, y: plot.flowPanel.maxY)) },
-                           with: .color(CalmTheme.fieldSecondary), lineWidth: 1)
+            for area in [plot.weight.area, plot.flow.area] {
+                line(from: CGPoint(x: x, y: area.minY), to: CGPoint(x: x, y: area.maxY), CalmTheme.ink)
+            }
         }
-        for (y, radius) in [(plot.y(grams: shown.grams), 6.0), (plot.y(flow: shown.gramsPerSecond), 5.0)] {
+        for (panel, curves, radius) in [(plot.weight, plot.weightCurves, 6.0), (plot.flow, plot.flowCurves, 5.0)] {
+            guard let value = curves.last(where: { ($0.points.first?.time ?? 0) <= shown.time })?.value(at: shown.time) else { continue }
+            let y = panel.y(value)
             let dot = Path(ellipseIn: CGRect(x: x - radius, y: y - radius, width: radius * 2, height: radius * 2))
             context.fill(dot, with: .color(CalmTheme.accent))
             context.stroke(dot, with: .color(CalmTheme.field), lineWidth: 2)
@@ -113,75 +119,118 @@ struct BrewGraph: View {
 }
 
 /// Turns readings into positions. Built once for each redraw.
-private struct GraphLayout {
-    let samples: [BrewSample]
-    let size: CGSize
-    let leading = 20.0
-    let trailing = 24.0
-    let weightPanel: CGRect
-    let flowPanel: CGRect
-    let segments: [[BrewSample]]
-    let gramTicks: [Double]
+private nonisolated struct GraphLayout {
+    /// One of the two graphs, with its own numbers up the side.
+    nonisolated struct Panel {
+        let area: CGRect
+        let axis: AxisScale
+        /// The middle of the line of text above the graph.
+        let captionY: Double
+        let showsTime: Bool
+        var showsTarget = false
+
+        /// Knocks can go past the top, but never far outside.
+        func y(_ value: Double) -> Double { area.maxY - min(max(value, 0) / axis.top, 1.2) * area.height }
+        func label(_ value: Double) -> String { value.formatted(.number.grouping(.never).precision(.fractionLength(axis.step < 1 ? 1 : 0))) }
+    }
+
+    /// The space kept free at the sides of the screen.
+    let edge = 24.0
+    /// Between a graph and the times under it.
+    let timeGap: Double
+    let weight: Panel
+    let flow: Panel
+    let weightCurves: [SmoothCurve]
+    let flowCurves: [SmoothCurve]
     let timeTicks: [Double]
-    private let mostGrams: Double
-    private let mostFlow: Double
+    private let latest: Double
     private let span: Double
 
-    init(samples: [BrewSample], target: Double?, size: CGSize, largeText: Bool) {
-        self.samples = samples
-        self.size = size
+    init(samples: [BrewSample], target: Double?, size: CGSize, labelHeight: Double) {
+        timeGap = labelHeight * 0.36
+        // A phone on its side has no room to repeat the time or name the weight.
         let isShort = size.height < 260
-        let axis = largeText ? 44.0 : (isShort ? 22 : 26), caption = largeText ? 64.0 : (isShort ? 26 : 40)
-        let flowHeight = min(max(84, size.height * 0.14), max(size.height * 0.17, 28))
-        flowPanel = CGRect(x: 0, y: size.height - axis - flowHeight, width: size.width, height: flowHeight)
-        weightPanel = CGRect(x: 0, y: 0, width: size.width, height: max(flowPanel.minY - caption, 1))
+        let caption = labelHeight * 1.9, time = labelHeight + timeGap
+        let top = isShort ? labelHeight * 0.6 : caption
+        let room = max(size.height - top - caption - time * (isShort ? 1 : 2) - 4, 2)
+        let flowHeight = room * (isShort ? 0.4 : 0.3), weightHeight = room - flowHeight
 
-        // A knock on the scale is a few readings. It should not set the height.
-        func usual(_ values: [Double]) -> Double {
-            values.isEmpty ? 0 : values.sorted()[Int(Double(values.count - 1) * 0.98)]
-        }
-        let grams = max(usual(samples.map(\.grams)), samples.last?.grams ?? 0)
+        let grams = Self.most(samples.map(\.grams)), rate = Self.most(samples.map(\.gramsPerSecond))
         // The target's label sits above its line and has to fit too.
-        let labelHeight = largeText ? 48.0 : 24
-        let headroom = max(1.2, weightPanel.height / max(weightPanel.height - labelHeight, 1))
-        mostGrams = max((target ?? 0) * min(headroom, 2), grams * 1.15, 10)
-        mostFlow = max(usual(samples.map(\.gramsPerSecond)) * 1.15, 3)
-
-        let step = Self.step(for: mostGrams / 3, from: [5, 10, 20, 50, 100, 200, 500, 1000])
-        // Leave room for the target's own label.
-        let clearance = mostGrams * min(labelHeight * 1.1 / weightPanel.height, 0.5)
-        gramTicks = stride(from: 0, to: mostGrams, by: step).filter { tick in
-            tick == 0 || target.map { abs($0 - tick) > clearance } ?? true
+        let headroom = min(weightHeight / max(weightHeight - labelHeight * 1.4, 1), 2)
+        func axis(_ value: Double, _ height: Double, spacing: Double) -> AxisScale {
+            AxisScale(covering: value, intervals: min(max(Int(height / (labelHeight * spacing)), 1), 8))
         }
-        span = max(40, (((samples.last?.time ?? 0) + 4) / 10).rounded(.up) * 10)
-        let every = Self.step(for: span / (largeText ? 3 : 6), from: [10, 20, 30, 60, 120, 300, 600])
+        let weightAxis = axis(max((target ?? 0) * headroom, grams, 10), weightHeight, spacing: isShort ? 1.25 : 1.9)
+        let flowAxis = axis(max(rate, 3), flowHeight, spacing: 1.25)
+
+        let digits = max(3, Self.digits(weightAxis), Self.digits(flowAxis))
+        let left = edge + Double(digits) * labelHeight * 0.5 + 8, width = max(size.width - left - edge, 1)
+        weight = Panel(area: CGRect(x: left, y: top, width: width, height: weightHeight), axis: weightAxis,
+                       captionY: isShort ? -100 : caption * 0.4, showsTime: !isShort, showsTarget: true)
+        let flowTop = size.height - 4 - time - flowHeight
+        flow = Panel(area: CGRect(x: left, y: flowTop, width: width, height: flowHeight), axis: flowAxis,
+                     captionY: flowTop - caption * 0.58, showsTime: true)
+
+        latest = samples.last?.time ?? 0
+        let span = max(40, ((latest + 4) / 10).rounded(.up) * 10)
+        self.span = span
+        let steps: [Double] = [10, 20, 30, 60, 120, 300, 600, 1200]
+        let fits = max(width / (labelHeight * (span > 120 ? 3.2 : 2.6)), 1)
+        let every = steps.first { span / $0 <= fits } ?? steps[steps.count - 1]
         timeTicks = Array(stride(from: 0, through: span, by: every))
 
-        segments = samples.reduce(into: []) { result, sample in
-            if sample.startsSegment || result.isEmpty { result.append([sample]) }
-            else { result[result.count - 1].append(sample) }
+        let segments: [ArraySlice<BrewSample>] = samples.indices.filter { $0 == 0 || samples[$0].startsSegment }
+            .reduce(into: []) { result, start in
+                let end = samples[(start + 1)...].firstIndex(where: \.startsSegment) ?? samples.count
+                result.append(samples[start..<end])
+            }
+        let spacing = max(0.5, 5 * span / width)
+        weightCurves = segments.map { part in
+            SmoothCurve(part.map { ($0.time, max($0.grams, 0)) }, spacing: spacing, noise: max(weightAxis.top * 0.012, 0.3))
+        }
+        flowCurves = segments.map { part in
+            SmoothCurve(part.map { ($0.time, $0.gramsPerSecond) }, spacing: spacing, noise: max(flowAxis.top * 0.05, 0.3))
         }
     }
 
-    private static func step(for ideal: Double, from choices: [Double]) -> Double {
-        choices.first { $0 >= ideal * 0.99 } ?? choices[choices.count - 1]
+    /// The largest value, unless it was only a knock on the scale.
+    private static func most(_ values: [Double]) -> Double {
+        guard let most = values.max() else { return 0 }
+        let usual = max(values.sorted()[Int(Double(values.count - 1) * 0.97)], values[values.count - 1])
+        return most > usual * 3 && usual > 1 ? usual * 1.1 : most
     }
 
-    func x(_ time: Double) -> Double { leading + time / span * (size.width - leading - trailing) }
-    func y(grams: Double) -> Double { weightPanel.maxY - grams / mostGrams * weightPanel.height }
-    func y(flow: Double) -> Double { flowPanel.maxY - min(flow, mostFlow) / mostFlow * flowPanel.height }
-    func time(at x: Double) -> Double {
-        min(max((x - leading) / (size.width - leading - trailing) * span, 0), samples.last?.time ?? 0)
-    }
+    private static func digits(_ axis: AxisScale) -> Int { axis.top.formatted(.number.grouping(.never).precision(.fractionLength(0))).count }
+
+    func x(_ time: Double) -> Double { weight.area.minX + time / span * weight.area.width }
+    func time(at x: Double) -> Double { min(max((x - weight.area.minX) / weight.area.width * span, 0), latest) }
     func label(_ second: Double) -> String {
-        if second == 0 { return "0 s" }
-        guard span > 120 else { return "\(Int(second))" }
+        guard span > 120 else { return second == 0 ? "0 s" : "\(Int(second))" }
         return String(format: "%d:%02d", Int(second) / 60, Int(second) % 60)
     }
-    func sample(nearest time: Double) -> BrewSample? { samples.nearest(to: time) }
 
-    func path(_ segment: [BrewSample], y: (BrewSample) -> Double) -> Path {
-        Path { path in path.addLines(segment.map { CGPoint(x: x($0.time), y: y($0)) }) }
+    /// The smooth line, or the area under it.
+    func path(_ panel: Panel, _ curves: [SmoothCurve], closed: Bool = false) -> Path {
+        Path { path in
+            for curve in curves {
+                guard let first = curve.points.first, let last = curve.points.last else { continue }
+                func point(_ time: Double, _ value: Double) -> CGPoint { CGPoint(x: x(time), y: panel.y(value)) }
+                path.move(to: point(first.time, first.value))
+                for (a, b) in zip(curve.points, curve.points.dropFirst()) {
+                    let third = (b.time - a.time) / 3
+                    path.addCurve(to: point(b.time, b.value), control1: point(a.time + third, a.value + a.slope * third),
+                                  control2: point(b.time - third, b.value - b.slope * third))
+                }
+                if closed {
+                    path.addLine(to: point(last.time, 0))
+                    path.addLine(to: point(first.time, 0))
+                    path.closeSubpath()
+                } else if curve.points.count == 1 {
+                    path.addLine(to: point(first.time, first.value))
+                }
+            }
+        }
     }
 }
 
