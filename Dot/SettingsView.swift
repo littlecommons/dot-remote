@@ -150,6 +150,7 @@ private struct LittleCommonsApp: Identifiable {
         LittleCommonsApp(name: "dian", summary: "a paper-like journal for your days", page: "dian", isShaped: true),
         LittleCommonsApp(name: "abcdash", summary: "how fast can you type the alphabet?", page: "abcdash"),
         LittleCommonsApp(name: "so la", summary: "learn to read sheet music", page: "so-la"),
+        LittleCommonsApp(name: "pinza", summary: "keeps track of your clothes and what needs a wash", page: "pinza"),
     ]
 }
 
