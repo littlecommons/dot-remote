@@ -1,7 +1,7 @@
 # Dot Remote — Privacy Policy
 
 Effective date: December 28, 2026 (published at https://littlecommons.github.io/dot-remote/privacy.html)
-Contact: hello@getdemora.app
+Contact: privacy@littlecommons.org
 
 Dot Remote connects directly to your Timemore DOT coffee scale over Bluetooth.
 Weight, flow, timer, battery and connection readings are processed only on your
@@ -36,7 +36,7 @@ between your own devices through Apple's system and contains no readings.
 scale in the app. Deleting the app from a device removes its data from that
 device. iCloud or computer backups of your devices follow your Apple settings.
 
-**Contacting the developer.** You can email hello@getdemora.app. We use your
+**Contacting the developer.** You can email privacy@littlecommons.org. We use your
 address and message only to help you. You can also use GitHub Issues, which are
 public, so please don't include personal details there.
 

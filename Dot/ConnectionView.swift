@@ -64,7 +64,7 @@ struct ConnectionView: View {
                             Text("Timemore Basic3 Link")
                             Text("Bookoo Mini and Ultra")
                             Text("acaia")
-                            Link("tell us about your scale", destination: URL(string: "mailto:dot@littlecommons.org?subject=my%20scale")!)
+                            Link("tell us about your scale", destination: URL(string: "mailto:hello@littlecommons.org?subject=dot%20remote%3A%20my%20scale")!)
                                 .foregroundStyle(CalmTheme.accent)
                         } header: { Text("works with") }
                     }

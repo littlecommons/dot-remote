@@ -95,7 +95,7 @@ struct SettingsView: View {
                 Section {
                     HStack(spacing: 20) {
                         RoundLink(title: "contact", symbol: "envelope",
-                                  destination: "mailto:dot@littlecommons.org?subject=dot%20remote", hint: "writes an email")
+                                  destination: "mailto:hello@littlecommons.org?subject=dot%20remote", hint: "writes an email")
                             .accessibilityIdentifier("contactLink")
                         RoundLink(title: "source code", symbol: "chevron.left.forwardslash.chevron.right",
                                   destination: "https://github.com/littlecommons/dot-remote", hint: "opens github in the browser")
