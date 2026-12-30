@@ -72,6 +72,8 @@ The layout follows the window's size and, on iPhone Duo, the fold. It never asks
 - **iPhone Duo half open like a laptop** has the readings above the fold and large buttons below it.
 - **iPhone Duo half open like a book** keeps the fold clear, with one column on each side. The fold's position comes from SwiftUI's reserved regions, on iOS 27.1 or later.
 
+"by little commons" sits between the buttons and the home indicator. On an iPad the buttons sit slightly higher for it. On a phone in landscape, on one with a home button, and across a fold there is no room, so it does not show.
+
 On a phone in landscape the ring moves to the left around the ratio and the weight takes the middle. On short screens the ring shrinks and the other numbers keep their size. Accessibility text sizes put everything in one scroll view, controls included.
 
 DEBUG simulated preview requests a real orientation with `--landscape` / `--landscape-right`, otherwise portrait.

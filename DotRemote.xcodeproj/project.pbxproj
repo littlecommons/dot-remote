@@ -353,7 +353,7 @@
 				"DEVELOPMENT_TEAM" = "U2WQ5695SA";
 				"GENERATE_INFOPLIST_FILE" = "YES";
 				"MARKETING_VERSION" = "1.1";
-				"CURRENT_PROJECT_VERSION" = "3";
+				"CURRENT_PROJECT_VERSION" = "4";
 				"INFOPLIST_KEY_CFBundleDisplayName" = "dot remote";
 				"INFOPLIST_KEY_ITSAppUsesNonExemptEncryption" = "NO";
 				"INFOPLIST_FILE" = "DotActivity/Info.plist";
@@ -380,7 +380,7 @@
 				"DEVELOPMENT_TEAM" = "U2WQ5695SA";
 				"GENERATE_INFOPLIST_FILE" = "YES";
 				"MARKETING_VERSION" = "1.1";
-				"CURRENT_PROJECT_VERSION" = "3";
+				"CURRENT_PROJECT_VERSION" = "4";
 				"INFOPLIST_KEY_CFBundleDisplayName" = "dot remote";
 				"INFOPLIST_KEY_ITSAppUsesNonExemptEncryption" = "NO";
 				"INFOPLIST_FILE" = "DotActivity/Info.plist";
@@ -516,7 +516,7 @@
 				"DEVELOPMENT_TEAM" = "U2WQ5695SA";
 				"GENERATE_INFOPLIST_FILE" = "YES";
 				"MARKETING_VERSION" = "1.1";
-				"CURRENT_PROJECT_VERSION" = "3";
+				"CURRENT_PROJECT_VERSION" = "4";
 				"INFOPLIST_KEY_CFBundleDisplayName" = "dot remote";
 				"INFOPLIST_KEY_ITSAppUsesNonExemptEncryption" = "NO";
 				"SKIP_INSTALL" = "YES";
@@ -545,7 +545,7 @@
 				"DEVELOPMENT_TEAM" = "U2WQ5695SA";
 				"GENERATE_INFOPLIST_FILE" = "YES";
 				"MARKETING_VERSION" = "1.1";
-				"CURRENT_PROJECT_VERSION" = "3";
+				"CURRENT_PROJECT_VERSION" = "4";
 				"INFOPLIST_KEY_CFBundleDisplayName" = "dot remote";
 				"INFOPLIST_KEY_ITSAppUsesNonExemptEncryption" = "NO";
 				"SKIP_INSTALL" = "YES";
@@ -792,7 +792,7 @@
 				"DEVELOPMENT_TEAM" = "U2WQ5695SA";
 				"GENERATE_INFOPLIST_FILE" = "YES";
 				"MARKETING_VERSION" = "1.1";
-				"CURRENT_PROJECT_VERSION" = "3";
+				"CURRENT_PROJECT_VERSION" = "4";
 				"INFOPLIST_KEY_CFBundleDisplayName" = "dot remote";
 				"INFOPLIST_KEY_ITSAppUsesNonExemptEncryption" = "NO";
 				"SDKROOT" = "iphoneos";
@@ -824,7 +824,7 @@
 				"DEVELOPMENT_TEAM" = "U2WQ5695SA";
 				"GENERATE_INFOPLIST_FILE" = "YES";
 				"MARKETING_VERSION" = "1.1";
-				"CURRENT_PROJECT_VERSION" = "3";
+				"CURRENT_PROJECT_VERSION" = "4";
 				"INFOPLIST_KEY_CFBundleDisplayName" = "dot remote";
 				"INFOPLIST_KEY_ITSAppUsesNonExemptEncryption" = "NO";
 				"SDKROOT" = "iphoneos";

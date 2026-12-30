@@ -29,7 +29,7 @@ def encode(value, level=0):
 
 TEAM = "U2WQ5695SA"
 BUNDLE_ID = "com.matiasmoran.DotRemote"
-VERSION, BUILD = "1.1", "3"
+VERSION, BUILD = "1.1", "4"
 BLUETOOTH_USE = "connect to your scale to show live weight, flow and shot time, and send tare and timer controls."
 KINDS = {".swift": "sourcecode.swift", ".xcassets": "folder.assetcatalog", ".xcprivacy": "text.xml", ".plist": "text.plist.xml"}
 

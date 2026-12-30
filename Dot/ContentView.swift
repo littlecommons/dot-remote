@@ -509,10 +509,19 @@ private struct ControlPanel: View {
             }
         }
         .frame(maxWidth: layout.style == .short || layout.foldAcross != nil ? .infinity : 720)
-        .padding(.horizontal, 24).padding(.top, 12).padding(.bottom, 8)
+        .padding(.horizontal, 24).padding(.top, 12).padding(.bottom, 8 + layout.controlsLift)
         .frame(maxWidth: .infinity, maxHeight: fillsHalf ? .infinity : nil)
         // In landscape the panel also has to reach the left and right edges.
         .background(CalmTheme.canvas.ignoresSafeArea(edges: [.bottom, .horizontal]))
+        .overlay(alignment: .bottom) {
+            if layout.showsMadeBy {
+                MadeBy()
+                    .dynamicTypeSize(...DynamicTypeSize.xLarge)
+                    .frame(height: layout.roomBelowControls)
+                    // Starts right under the buttons, inside the panel's bottom padding.
+                    .offset(y: layout.roomBelowControls - 8 - layout.controlsLift)
+            }
+        }
     }
 
     @ViewBuilder private var buttons: some View {
@@ -558,6 +567,24 @@ private struct ControlPanel: View {
             .buttonStyle(CalmButtonStyle(height: buttonHeight)).disabled(!scale.canControlTimer)
             .accessibilityLabel("reset timer")
             .accessibilityIdentifier("resetTimerButton")
+    }
+}
+
+/// Who makes the app, quietly between the buttons and the home indicator.
+private struct MadeBy: View {
+    @ScaledMetric(relativeTo: .footnote) private var bird = 13.0
+
+    var body: some View {
+        HStack(spacing: 7) {
+            LittleCommonsBird()
+                .stroke(style: StrokeStyle(lineWidth: bird * LittleCommonsBird.line, lineCap: .round, lineJoin: .round))
+                .frame(width: bird * LittleCommonsBird.aspect, height: bird)
+            Text("by little commons").font(.footnote).lineLimit(1).fixedSize()
+        }
+        .foregroundStyle(CalmTheme.secondary)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("by little commons")
+        .accessibilityAddTraits(.isStaticText)
     }
 }
 

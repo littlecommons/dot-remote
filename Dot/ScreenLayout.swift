@@ -20,11 +20,32 @@ struct ScreenLayout {
     let foldAcross: ClosedRange<CGFloat>?
     /// A half-open fold running side to side. Controls go below it.
     let foldDown: ClosedRange<CGFloat>?
+    /// The empty height between the buttons and the home indicator.
+    let roomBelowControls: Double
+    /// How much higher the buttons sit for "by little commons". Only on a screen
+    /// the size of an iPad or a page that scrolls. Anywhere else it uses the room
+    /// there is, or stays away.
+    let controlsLift: Double
+    /// Whether "by little commons" fits there, clear of a fold through the middle.
+    var showsMadeBy: Bool { roomBelowControls >= Self.madeByHeight && foldAcross == nil }
+    private static let madeByHeight = 26.0
 
     init(_ screen: GeometryProxy, isAccessibilitySize: Bool) {
         let size = screen.size
         let fold = isAccessibilitySize ? nil : Self.fold(in: screen)
         width = size.width
+        // The panel's own 8 points and the safe area, less the indicator's 14.
+        let edges = screen.safeAreaInsets
+        let room = 8 + (edges.bottom > 0 ? max(edges.bottom - 14, 0) : 0)
+        let isTablet = min(size.width + edges.leading + edges.trailing, size.height + edges.top + edges.bottom) >= 700
+        if isAccessibilitySize {
+            // Everything scrolls, so it gets its own room at the end of the page.
+            controlsLift = Self.madeByHeight - 8
+            roomBelowControls = Self.madeByHeight
+        } else {
+            controlsLift = isTablet && fold == nil ? max(Self.madeByHeight - room, 0) : 0
+            roomBelowControls = room + controlsLift
+        }
         if let fold, fold.height > fold.width {
             foldAcross = fold.minX...fold.maxX
             foldDown = nil
