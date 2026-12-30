@@ -145,6 +145,8 @@ private struct LittleCommonsApp: Identifiable {
 
     static let others = [
         LittleCommonsApp(name: "demora", summary: "makes changes to your screen-time rules wait", page: "demora", isShaped: true),
+        LittleCommonsApp(name: "roce", summary: "a racing game where touching the walls makes you faster", page: "roce"),
+        LittleCommonsApp(name: "ladera", summary: "a coffee guide to follow while you pour", page: "ladera"),
         LittleCommonsApp(name: "dian", summary: "a paper-like journal for your days", page: "dian", isShaped: true),
         LittleCommonsApp(name: "abcdash", summary: "how fast can you type the alphabet?", page: "abcdash"),
         LittleCommonsApp(name: "so la", summary: "learn to read sheet music", page: "so-la"),
@@ -163,6 +165,8 @@ private struct OtherAppLink: View {
                     Text(app.summary).font(.footnote).foregroundStyle(CalmTheme.secondary)
                 }
                 .multilineTextAlignment(.leading)
+                // Left to itself, the list starts some of the lines under the logo.
+                .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
             }
         }
         .accessibilityLabel("\(app.name), \(app.summary)")
